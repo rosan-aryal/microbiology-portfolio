@@ -41,13 +41,19 @@ const literataExt = localFont({
 });
 
 const title = `${profile.name}, microbiology`;
+const picture = {
+  url: "/share.png",
+  width: 1200,
+  height: 630,
+  alt: `${profile.name}, microbiology. A streaked blood agar plate.`,
+};
 
 export const metadata: Metadata = {
   metadataBase: filled(profile.siteUrl) ? new URL(profile.siteUrl) : undefined,
   title,
   description: profile.intro,
-  openGraph: { title, description: profile.intro, type: "profile", locale: "en" },
-  twitter: { card: "summary_large_image", title, description: profile.intro },
+  openGraph: { title, description: profile.intro, type: "profile", locale: "en", images: picture },
+  twitter: { card: "summary_large_image", title, description: profile.intro, images: picture },
   formatDetection: { telephone: false },
 };
 

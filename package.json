@@ -6,13 +6,13 @@
     "dev": "next dev",
     "prebuild": "npm run content:check",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/serve.mts",
     "content:check": "node scripts/check-content.mts",
     "images": "node scripts/make-images.mts",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint",
     "test:rules": "node --test tests/*.test.ts && node verify/streak-check.mjs",
-    "test:site": "playwright test",
+    "test:site": "node scripts/build-for-tests.mts && playwright test",
     "test": "npm run test:rules && npm run test:site"
   },
   "dependencies": {

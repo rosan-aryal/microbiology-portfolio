@@ -87,7 +87,7 @@ test("a shared link has a title, a description and a picture", async ({ page, re
   expect(await meta("og:title")).toContain(profile.name);
   expect(await meta("og:description")).toBe(profile.intro);
   const address = new URL((await meta("og:image"))!);
-  const image = await request.get(address.pathname + address.search);
+  const image = await request.get(address.pathname);
   expect(image.headers()["content-type"]).toBe("image/png");
   const bytes = await image.body();
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);

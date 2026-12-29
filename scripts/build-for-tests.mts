@@ -1,0 +1,19 @@
+/**
+ * Builds the site twice for the browser tests: as it ships, and with a made-up full profile.
+ * One after the other, because both builds work inside the .next folder.
+ */
+import { spawnSync } from "node:child_process";
+import { cpSync, rmSync } from "node:fs";
+
+for (const [folder, profile] of [
+  ["test-results/site-full", "./tests/fixtures/full.ts"],
+  ["test-results/site", ""],
+]) {
+  const { status } = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
+    stdio: "inherit",
+    env: { ...process.env, TEST_PROFILE: profile },
+  });
+  if (status) process.exit(status);
+  rmSync(folder, { recursive: true, force: true });
+  cpSync("out", folder, { recursive: true });
+}

@@ -41,6 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 # test build and local run files
-/.next-test/
 /test-results/
 /playwright-report/

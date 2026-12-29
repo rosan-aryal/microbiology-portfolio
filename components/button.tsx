@@ -5,6 +5,7 @@ const look =
 const kinds = {
   solid:
     "border-agar bg-agar text-glass hover:border-deep hover:bg-deep active:bg-ink aria-disabled:border-rule aria-disabled:bg-transparent aria-disabled:text-quiet",
+  ink: "border-ink bg-ink text-glass hover:border-agar hover:bg-agar active:bg-deep",
   line: "border-ink text-ink hover:bg-ink hover:text-glass active:bg-deep aria-disabled:border-rule aria-disabled:bg-transparent aria-disabled:text-quiet",
 };
 

@@ -43,16 +43,15 @@ npm run content:check
 
 ## Put it online
 
-`npm run build` makes the finished site and `npm start` serves it at http://localhost:3000.
+`npm run build` writes the finished site to the `out` folder as plain files. `npm start` shows it at http://localhost:3000.
 
-To publish it for free with Vercel, which makes Next.js:
+Any static host can serve that folder. To use Cloudflare Pages, which is free for a site like this:
 
-1. Make an account at https://vercel.com.
-2. In this folder, run `npx vercel` and accept the suggested answers. You get a preview address.
-3. Write your site's address on the `siteUrl` line in `content/profile.ts`. Shared links need it to show their picture.
-4. Run `npx vercel --prod`.
+1. Sign in: `npx wrangler login`. A browser opens. Press Allow.
+2. Publish: `npm run build`, then `npx wrangler pages deploy out --project-name=NAME`. Put a name of your own in place of `NAME`. The first time, it asks to create the project. You get an address such as https://NAME.pages.dev.
+3. Write that address on the `siteUrl` line in `content/profile.ts`, then do step 2 again. Shared links need it to show their picture.
 
-There are no passwords, keys or other settings.
+After any change, do step 2 again. There are no passwords, keys or other settings in this project.
 
 ## Change it safely
 

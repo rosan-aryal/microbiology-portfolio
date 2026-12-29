@@ -60,5 +60,5 @@ test("when copying is refused, it says so and selects the address", async ({ pag
 test("a shared link uses the site's own address", async ({ page }) => {
   await page.goto("/");
   const image = page.locator('meta[property="og:image"]');
-  await expect(image).toHaveAttribute("content", new RegExp(`^${profile.siteUrl}/opengraph-image`));
+  await expect(image).toHaveAttribute("content", `${profile.siteUrl}/share.png`);
 });

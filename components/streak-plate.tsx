@@ -113,7 +113,13 @@ export function StreakPlate() {
     const fresh = newPlate(Math.floor(Math.random() * 2 ** 32));
     show(fresh);
     // On a phone the button can be pressed with half the plate off the screen.
-    frameRef.current?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+    // Where the plate and its buttons do not fit together, the plate comes first.
+    const frame = frameRef.current;
+    const fits = frame && frame.offsetHeight <= window.innerHeight;
+    (fits ? frame : canvasRef.current)?.scrollIntoView({
+      block: fits ? "nearest" : "start",
+      behavior: calm() ? "auto" : "smooth",
+    });
     return fresh;
   };
 
@@ -249,7 +255,7 @@ export function StreakPlate() {
   const keepFocus = () => statusRef.current?.focus({ preventScroll: true });
 
   return (
-    <div ref={frameRef} className="mx-auto w-full scroll-my-3 sideways:grid sideways:max-w-none sideways:grid-cols-[calc(100svh-1.5rem)_minmax(0,1fr)] sideways:items-center sideways:gap-8 max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
+    <div ref={frameRef} className="mx-auto w-full scroll-my-3 sideways:grid sideways:max-w-none sideways:grid-cols-[calc(100svh-1.5rem)_minmax(0,1fr)] sideways:items-center sideways:gap-6 max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
       <div className="relative aspect-square rounded-full shadow-[0_1.5rem_3rem_-1rem_rgb(60_20_28/0.45)]">
         {/* The sample is two pictures, so it is there before any script runs. */}
         {/* eslint-disable @next/next/no-img-element */}
@@ -279,7 +285,7 @@ export function StreakPlate() {
           }
           aria-hidden={!plate}
           data-phase={plate?.phase ?? "sample"}
-          className={`absolute inset-0 size-full rounded-full select-none ${plate ? "" : "invisible"} ${
+          className={`absolute inset-0 size-full scroll-mt-3 rounded-full select-none ${plate ? "" : "invisible"} ${
             streaking && !busy ? "touch-none pointer-fine:cursor-none" : ""
           }`}
           onPointerDown={onDown}
@@ -297,7 +303,7 @@ export function StreakPlate() {
           ref={statusRef}
           role="status"
           tabIndex={-1}
-          className="min-h-[4.8em] max-w-[56ch] outline-none sm:min-h-[3.2em]"
+          className="min-h-[4.8em] max-w-[56ch] outline-none sm:min-h-[3.2em] sideways:min-h-0 sideways:text-label"
         >
           {hint || describe(plate, busy)}
         </p>
@@ -305,10 +311,11 @@ export function StreakPlate() {
           <style>{".needs-script { display: none }"}</style>
           <p className="label mt-2 text-quiet">Streaking the plate yourself needs JavaScript.</p>
         </noscript>
-        <div className="needs-script mt-4 flex flex-wrap gap-3">
+        <div className="needs-script mt-4 flex flex-wrap gap-3 sideways:mt-3 sideways:gap-2 sideways:[&_button]:min-h-11 sideways:[&_button]:px-3">
           {!streaking && !busy && (
             <>
               <Button
+                kind="ink"
                 onClick={() => {
                   start();
                   keepFocus();
@@ -392,6 +399,11 @@ function describe(plate: Plate | null, busy: boolean) {
     return plate.pass === 1
       ? `${step} The loop is loaded, so this one is crowded.`
       : `${step} The loop was flamed clean. It picks up only what it crosses.`;
+  }
+  if (plate.touched) {
+    return plate.pass < PASSES
+      ? `${step} Keep going until the zigzag is long enough. Then flame the loop.`
+      : `${step} Keep going into the middle of the plate. Then incubate.`;
   }
   if (plate.pass === 1) return `${step} Drag back and forth along one edge of the plate. Then flame the loop.`;
   if (plate.pass < PASSES) {

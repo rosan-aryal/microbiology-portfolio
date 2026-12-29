@@ -31,6 +31,7 @@ export default function Home() {
               ["#research", "Research"],
               ["#education", "Education"],
               ...(hasContact ? [["#contact", "Contact"]] : []),
+              ...(filled(cv) ? [[cv, "CV"]] : []),
             ].map(([href, text]) => (
               <li key={href}>
                 <a

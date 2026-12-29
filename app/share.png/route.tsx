@@ -3,10 +3,11 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { profile } from "@/content/profile";
 
+/**
+ * The picture shown with a shared link, drawn once at build time. A route named
+ * share.png, because a static host picks the file type from the ending.
+ */
 export const dynamic = "force-static";
-export const alt = `${profile.name}, microbiology. A streaked blood agar plate.`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
 
 const asset = (name: string) => readFile(join(process.cwd(), "assets", name));
 // Read once, outside the function, so the picture is made at build time.
@@ -16,7 +17,7 @@ const [bold, extended, plate] = await Promise.all([
   asset("plate.png"),
 ]);
 
-export default function ShareImage() {
+export function GET() {
   const longest = Math.max(...profile.name.split(/\s+/).map((word) => word.length));
 
   return new ImageResponse(
@@ -62,7 +63,8 @@ export default function ShareImage() {
       </div>
     ),
     {
-      ...size,
+      width: 1200,
+      height: 630,
       fonts: [
         { name: "Archivo", data: bold, weight: 700 },
         { name: "Archivo Extended", data: extended, weight: 700 },
