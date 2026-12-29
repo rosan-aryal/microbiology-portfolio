@@ -20,9 +20,11 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <>
-      <Button kind="line" onClick={copy}>
-        Copy the address
-      </Button>
+      <span className="needs-script contents">
+        <Button kind="line" onClick={copy}>
+          Copy the address
+        </Button>
+      </span>
       <p role="status" className="label self-center">
         {said}
       </p>

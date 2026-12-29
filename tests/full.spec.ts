@@ -62,3 +62,12 @@ test("a shared link uses the site's own address", async ({ page }) => {
   const image = page.locator('meta[property="og:image"]');
   await expect(image).toHaveAttribute("content", `${profile.siteUrl}/share.png`);
 });
+
+test("with scripts off, there is an address to write to and no button that does nothing", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator('#contact a[href^="mailto:"]').first()).toBeVisible();
+  await expect(page.getByRole("button")).toHaveCount(0);
+  await context.close();
+});
