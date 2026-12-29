@@ -2,10 +2,10 @@ $ node --test tests/streak.test.ts
 mutate textbook-thins
 files lib/streak.ts
 planted 191 edits, every one this command can make here.
-killed    179. The check failed on a planted defect.
-survived  12. The check passed with the defect in place.
+killed    170 (7 by a timeout). The check failed on a planted defect.
+survived  21. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     179 of 191 caught of the defects that ran, 93.7%.
+score     170 of 191 caught of the defects that ran, 89%. Without the 7 that only ran out of time: 163 of 191, 85.3%.
 
 survivors. Each is a defect the check did not notice.
   lib/streak.ts:17  number: 0.93 becomes 1.9300000000000002
@@ -20,6 +20,15 @@ survivors. Each is a defect the check did not notice.
   lib/streak.ts:65  logic: && becomes ||
   lib/streak.ts:65  compare: > becomes >=
   lib/streak.ts:69  condition: !canDrag(plate, x, y) becomes false
+  lib/streak.ts:75  compare: > becomes >=
+  lib/streak.ts:89  condition: !canFlame(plate) becomes false
+  lib/streak.ts:95  boolean: false becomes true
+  lib/streak.ts:101  condition: !canIncubate(plate) becomes false
+  lib/streak.ts:144  compare: < becomes <=
+  lib/streak.ts:156  compare: > becomes >=
+  lib/streak.ts:203  number: 0 becomes 1
+  lib/streak.ts:223  compare: < becomes <=
+  lib/streak.ts:235  number: 4294967296 becomes 4294967297
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -29,11 +38,11 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    lib/streak.ts:12  number: 2400 becomes 2401. exit 1
+  killed    lib/streak.ts:12  number: 2400 becomes 2401. timed out after 29 s
   killed    lib/streak.ts:13  number: 4 becomes 5. exit 1
   killed    lib/streak.ts:15  number: 0.025 becomes 1.025. exit 1
   survived  lib/streak.ts:17  number: 0.93 becomes 1.9300000000000002
-  killed    lib/streak.ts:19  number: 0.007 becomes 1.007. exit 1
+  killed    lib/streak.ts:19  number: 0.007 becomes 1.007. timed out after 29 s
   killed    lib/streak.ts:20  number: 0.7 becomes 1.7. exit 1
   killed    lib/streak.ts:21  number: 0.06 becomes 1.06. exit 1
   killed    lib/streak.ts:22  number: 0.015 becomes 1.015. exit 1
@@ -64,159 +73,159 @@ every defect
   killed    lib/streak.ts:69  condition: !canDrag(plate, x, y) becomes true. exit 1
   survived  lib/streak.ts:69  condition: !canDrag(plate, x, y) becomes false
   killed    lib/streak.ts:74  condition: mark.pass === plate.pass || mark.cells === 0 becomes true. exit 1
-  killed    lib/streak.ts:74  condition: mark.pass === plate.pass || mark.cells === 0 becomes false. exit 3221225794
-  killed    lib/streak.ts:74  operand: delete mark.pass === plate.pass ||. exit 3221225794
-  killed    lib/streak.ts:74  operand: delete || mark.cells === 0. exit 3221225794
-  killed    lib/streak.ts:74  compare: === becomes !==. exit 3221225794
-  killed    lib/streak.ts:74  logic: || becomes &&. exit 3221225794
-  killed    lib/streak.ts:74  compare: === becomes !==. exit 3221225794
-  killed    lib/streak.ts:74  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:75  condition: Math.hypot(mark.x - x, mark.y - y) > TOUCH becomes true. exit 3221225794
-  killed    lib/streak.ts:75  condition: Math.hypot(mark.x - x, mark.y - y) > TOUCH becomes false. exit 3221225794
-  killed    lib/streak.ts:75  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:75  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:75  compare: > becomes >=. exit 3221225794
-  killed    lib/streak.ts:78  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:84  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:84  boolean: true becomes false. exit 3221225794
-  killed    lib/streak.ts:89  condition: !canFlame(plate) becomes true. exit 3221225794
-  killed    lib/streak.ts:89  condition: !canFlame(plate) becomes false. exit 3221225794
-  killed    lib/streak.ts:92  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:93  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:94  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:94  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:95  boolean: false becomes true. exit 3221225794
-  killed    lib/streak.ts:101  condition: !canIncubate(plate) becomes true. exit 3221225794
-  killed    lib/streak.ts:101  condition: !canIncubate(plate) becomes false. exit 3221225794
-  killed    lib/streak.ts:105  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:105  compare: < becomes <=. exit 3221225794
-  killed    lib/streak.ts:106  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:106  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:106  number: 2 becomes 3. exit 3221225794
-  killed    lib/streak.ts:107  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:109  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:109  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:110  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:110  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:116  word: "grown" becomes "streaking". exit 3221225794
-  killed    lib/streak.ts:126  number: 0.075 becomes 1.075. exit 3221225794
-  killed    lib/streak.ts:128  number: 0.012 becomes 1.012. exit 3221225794
-  killed    lib/streak.ts:132  compare: < becomes <=. exit 3221225794
-  killed    lib/streak.ts:132  compare: > becomes >=. exit 3221225794
-  killed    lib/streak.ts:133  arithmetic: / becomes *. exit 3221225794
-  killed    lib/streak.ts:140  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:140  compare: <= becomes <. exit 3221225794
-  killed    lib/streak.ts:140  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:141  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:141  compare: <= becomes <. exit 3221225794
-  killed    lib/streak.ts:141  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:143  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:143  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:144  condition: j !== i && distance < CROWD becomes true. exit 3221225794
-  killed    lib/streak.ts:144  condition: j !== i && distance < CROWD becomes false. exit 3221225794
-  killed    lib/streak.ts:144  operand: delete j !== i &&. exit 3221225794
-  killed    lib/streak.ts:144  operand: delete && distance < CROWD. exit 3221225794
-  killed    lib/streak.ts:144  compare: !== becomes ===. exit 3221225794
-  killed    lib/streak.ts:144  logic: && becomes ||. exit 3221225794
-  killed    lib/streak.ts:144  compare: < becomes <=. exit 3221225794
-  killed    lib/streak.ts:151  number: 0.021 becomes 1.021. exit 3221225794
-  killed    lib/streak.ts:151  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:151  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:151  number: 0.007 becomes 1.007. exit 3221225794
-  killed    lib/streak.ts:151  arithmetic: / becomes *. exit 3221225794
-  killed    lib/streak.ts:151  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:151  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:151  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:151  number: 0.16 becomes 1.16. exit 3221225794
-  killed    lib/streak.ts:151  number: 0.62 becomes 1.62. exit 3221225794
-  killed    lib/streak.ts:156  compare: > becomes >=. exit 3221225794
-  killed    lib/streak.ts:156  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:156  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:165  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:165  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:166  arithmetic: / becomes *. exit 3221225794
-  killed    lib/streak.ts:168  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:168  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:168  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:168  arithmetic: / becomes *. exit 3221225794
-  killed    lib/streak.ts:169  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:169  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:169  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:169  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:169  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:169  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:178  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:178  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:180  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:180  compare: < becomes <=. exit 3221225794
-  killed    lib/streak.ts:181  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:181  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:182  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:182  number: 0.88 becomes 1.88. exit 3221225794
-  killed    lib/streak.ts:182  number: 2 becomes 3. exit 3221225794
-  killed    lib/streak.ts:182  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:182  number: 2 becomes 3. exit 3221225794
-  killed    lib/streak.ts:183  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:183  compare: < becomes <=. exit 3221225794
-  killed    lib/streak.ts:183  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:184  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:185  arithmetic: % becomes *. exit 3221225794
-  killed    lib/streak.ts:185  number: 2 becomes 3. exit 3221225794
-  killed    lib/streak.ts:187  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:187  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:187  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:188  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:188  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:188  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:193  compare: === becomes !==. exit 3221225794
-  killed    lib/streak.ts:193  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:193  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:193  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:203  number: 2.5 becomes 3.5. exit 3221225794
-  killed    lib/streak.ts:203  number: 8 becomes 9. exit 3221225794
-  killed    lib/streak.ts:203  number: 0.82 becomes 1.8199999999999998. exit 3221225794
-  killed    lib/streak.ts:203  number: 0.05 becomes 1.05. exit 3221225794
-  killed    lib/streak.ts:203  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:203  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:203  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:204  number: 1.2 becomes 2.2. exit 3221225794
-  killed    lib/streak.ts:204  number: 7 becomes 8. exit 3221225794
-  killed    lib/streak.ts:204  number: 0.76 becomes 1.76. exit 3221225794
-  killed    lib/streak.ts:204  number: 0.052 becomes 1.052. exit 3221225794
-  killed    lib/streak.ts:204  number: 0.3 becomes 1.3. exit 3221225794
-  killed    lib/streak.ts:204  number: 0.94 becomes 1.94. exit 3221225794
-  killed    lib/streak.ts:204  number: 5 becomes 6. exit 3221225794
-  killed    lib/streak.ts:205  number: 0.1 becomes 1.1. exit 3221225794
-  killed    lib/streak.ts:205  number: 7 becomes 8. exit 3221225794
-  killed    lib/streak.ts:205  number: 0.76 becomes 1.76. exit 3221225794
-  killed    lib/streak.ts:205  number: 0.054 becomes 1.054. exit 3221225794
-  killed    lib/streak.ts:205  number: 0.3 becomes 1.3. exit 3221225794
-  killed    lib/streak.ts:205  number: 0.94 becomes 1.94. exit 3221225794
-  killed    lib/streak.ts:205  number: 5 becomes 6. exit 3221225794
-  killed    lib/streak.ts:206  number: 1.4 becomes 2.4. exit 3221225794
-  killed    lib/streak.ts:206  number: 8 becomes 9. exit 3221225794
-  killed    lib/streak.ts:206  number: 0.76 becomes 1.76. exit 3221225794
-  killed    lib/streak.ts:206  number: 0.1 becomes 1.1. exit 3221225794
-  killed    lib/streak.ts:206  number: 0.4 becomes 1.4. exit 3221225794
-  killed    lib/streak.ts:206  number: 0.62 becomes 1.62. exit 3221225794
-  killed    lib/streak.ts:206  number: 3 becomes 4. exit 3221225794
-  killed    lib/streak.ts:212  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:212  compare: <= becomes <. exit 3221225794
-  killed    lib/streak.ts:221  arithmetic: * becomes /. exit 3221225794
-  killed    lib/streak.ts:223  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:223  compare: < becomes <=. exit 3221225794
-  killed    lib/streak.ts:223  arithmetic: - becomes +. exit 3221225794
-  killed    lib/streak.ts:223  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:223  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:228  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:231  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:231  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:233  number: 15 becomes 16. exit 3221225794
-  killed    lib/streak.ts:233  number: 1 becomes 0. exit 3221225794
-  killed    lib/streak.ts:234  arithmetic: + becomes -. exit 3221225794
-  killed    lib/streak.ts:234  number: 7 becomes 8. exit 3221225794
-  killed    lib/streak.ts:234  number: 61 becomes 62. exit 3221225794
-  killed    lib/streak.ts:235  number: 14 becomes 15. exit 3221225794
-  killed    lib/streak.ts:235  number: 0 becomes 1. exit 3221225794
-  killed    lib/streak.ts:235  arithmetic: / becomes *. exit 3221225794
-  killed    lib/streak.ts:235  number: 4294967296 becomes 4294967297. exit 3221225794
+  killed    lib/streak.ts:74  condition: mark.pass === plate.pass || mark.cells === 0 becomes false. exit 1
+  killed    lib/streak.ts:74  operand: delete mark.pass === plate.pass ||. exit 1
+  killed    lib/streak.ts:74  operand: delete || mark.cells === 0. exit 1
+  killed    lib/streak.ts:74  compare: === becomes !==. exit 1
+  killed    lib/streak.ts:74  logic: || becomes &&. exit 1
+  killed    lib/streak.ts:74  compare: === becomes !==. exit 1
+  killed    lib/streak.ts:74  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:75  condition: Math.hypot(mark.x - x, mark.y - y) > TOUCH becomes true. exit 1
+  killed    lib/streak.ts:75  condition: Math.hypot(mark.x - x, mark.y - y) > TOUCH becomes false. exit 1
+  killed    lib/streak.ts:75  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:75  arithmetic: - becomes +. exit 1
+  survived  lib/streak.ts:75  compare: > becomes >=
+  killed    lib/streak.ts:78  arithmetic: - becomes +. timed out after 29 s
+  killed    lib/streak.ts:84  arithmetic: - becomes +. timed out after 29 s
+  killed    lib/streak.ts:84  boolean: true becomes false. exit 1
+  killed    lib/streak.ts:89  condition: !canFlame(plate) becomes true. exit 1
+  survived  lib/streak.ts:89  condition: !canFlame(plate) becomes false
+  killed    lib/streak.ts:92  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:93  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:94  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:94  number: 1 becomes 0. exit 1
+  survived  lib/streak.ts:95  boolean: false becomes true
+  killed    lib/streak.ts:101  condition: !canIncubate(plate) becomes true. exit 1
+  survived  lib/streak.ts:101  condition: !canIncubate(plate) becomes false
+  killed    lib/streak.ts:105  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:105  compare: < becomes <=. exit 1
+  killed    lib/streak.ts:106  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:106  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:106  number: 2 becomes 3. exit 1
+  killed    lib/streak.ts:107  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:109  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:109  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:110  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:110  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:116  word: "grown" becomes "streaking". exit 1
+  killed    lib/streak.ts:126  number: 0.075 becomes 1.075. timed out after 29 s
+  killed    lib/streak.ts:128  number: 0.012 becomes 1.012. exit 1
+  killed    lib/streak.ts:132  compare: < becomes <=. exit 1
+  killed    lib/streak.ts:132  compare: > becomes >=. exit 1
+  killed    lib/streak.ts:133  arithmetic: / becomes *. timed out after 29 s
+  killed    lib/streak.ts:140  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:140  compare: <= becomes <. exit 1
+  killed    lib/streak.ts:140  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:141  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:141  compare: <= becomes <. exit 1
+  killed    lib/streak.ts:141  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:143  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:143  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:144  condition: j !== i && distance < CROWD becomes true. exit 1
+  killed    lib/streak.ts:144  condition: j !== i && distance < CROWD becomes false. exit 1
+  killed    lib/streak.ts:144  operand: delete j !== i &&. exit 1
+  killed    lib/streak.ts:144  operand: delete && distance < CROWD. exit 1
+  killed    lib/streak.ts:144  compare: !== becomes ===. exit 1
+  killed    lib/streak.ts:144  logic: && becomes ||. exit 1
+  survived  lib/streak.ts:144  compare: < becomes <=
+  killed    lib/streak.ts:151  number: 0.021 becomes 1.021. exit 1
+  killed    lib/streak.ts:151  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:151  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:151  number: 0.007 becomes 1.007. exit 1
+  killed    lib/streak.ts:151  arithmetic: / becomes *. exit 1
+  killed    lib/streak.ts:151  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:151  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:151  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:151  number: 0.16 becomes 1.16. exit 1
+  killed    lib/streak.ts:151  number: 0.62 becomes 1.62. exit 1
+  survived  lib/streak.ts:156  compare: > becomes >=
+  killed    lib/streak.ts:156  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:156  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:165  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:165  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:166  arithmetic: / becomes *. exit 1
+  killed    lib/streak.ts:168  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:168  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:168  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:168  arithmetic: / becomes *. exit 1
+  killed    lib/streak.ts:169  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:169  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:169  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:169  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:169  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:169  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:178  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:178  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:180  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:180  compare: < becomes <=. exit 1
+  killed    lib/streak.ts:181  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:181  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:182  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:182  number: 0.88 becomes 1.88. exit 1
+  killed    lib/streak.ts:182  number: 2 becomes 3. exit 1
+  killed    lib/streak.ts:182  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:182  number: 2 becomes 3. exit 1
+  killed    lib/streak.ts:183  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:183  compare: < becomes <=. exit 1
+  killed    lib/streak.ts:183  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:184  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:185  arithmetic: % becomes *. exit 1
+  killed    lib/streak.ts:185  number: 2 becomes 3. exit 1
+  killed    lib/streak.ts:187  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:187  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:187  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:188  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:188  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:188  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:193  compare: === becomes !==. exit 1
+  killed    lib/streak.ts:193  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:193  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:193  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:203  number: 2.5 becomes 3.5. exit 1
+  killed    lib/streak.ts:203  number: 8 becomes 9. exit 1
+  killed    lib/streak.ts:203  number: 0.82 becomes 1.8199999999999998. exit 1
+  killed    lib/streak.ts:203  number: 0.05 becomes 1.05. exit 1
+  killed    lib/streak.ts:203  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:203  number: 1 becomes 0. exit 1
+  survived  lib/streak.ts:203  number: 0 becomes 1
+  killed    lib/streak.ts:204  number: 1.2 becomes 2.2. exit 1
+  killed    lib/streak.ts:204  number: 7 becomes 8. exit 1
+  killed    lib/streak.ts:204  number: 0.76 becomes 1.76. exit 1
+  killed    lib/streak.ts:204  number: 0.052 becomes 1.052. exit 1
+  killed    lib/streak.ts:204  number: 0.3 becomes 1.3. exit 1
+  killed    lib/streak.ts:204  number: 0.94 becomes 1.94. exit 1
+  killed    lib/streak.ts:204  number: 5 becomes 6. exit 1
+  killed    lib/streak.ts:205  number: 0.1 becomes 1.1. exit 1
+  killed    lib/streak.ts:205  number: 7 becomes 8. exit 1
+  killed    lib/streak.ts:205  number: 0.76 becomes 1.76. exit 1
+  killed    lib/streak.ts:205  number: 0.054 becomes 1.054. exit 1
+  killed    lib/streak.ts:205  number: 0.3 becomes 1.3. exit 1
+  killed    lib/streak.ts:205  number: 0.94 becomes 1.94. exit 1
+  killed    lib/streak.ts:205  number: 5 becomes 6. exit 1
+  killed    lib/streak.ts:206  number: 1.4 becomes 2.4. exit 1
+  killed    lib/streak.ts:206  number: 8 becomes 9. exit 1
+  killed    lib/streak.ts:206  number: 0.76 becomes 1.76. exit 1
+  killed    lib/streak.ts:206  number: 0.1 becomes 1.1. exit 1
+  killed    lib/streak.ts:206  number: 0.4 becomes 1.4. exit 1
+  killed    lib/streak.ts:206  number: 0.62 becomes 1.62. exit 1
+  killed    lib/streak.ts:206  number: 3 becomes 4. exit 1
+  killed    lib/streak.ts:212  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:212  compare: <= becomes <. exit 1
+  killed    lib/streak.ts:221  arithmetic: * becomes /. timed out after 29 s
+  killed    lib/streak.ts:223  arithmetic: + becomes -. exit 1
+  survived  lib/streak.ts:223  compare: < becomes <=
+  killed    lib/streak.ts:223  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:223  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:223  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:228  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:231  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:231  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:233  number: 15 becomes 16. exit 1
+  killed    lib/streak.ts:233  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:234  arithmetic: + becomes -. exit 1
+  killed    lib/streak.ts:234  number: 7 becomes 8. exit 1
+  killed    lib/streak.ts:234  number: 61 becomes 62. exit 1
+  killed    lib/streak.ts:235  number: 14 becomes 15. exit 1
+  killed    lib/streak.ts:235  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:235  arithmetic: / becomes *. exit 1
+  survived  lib/streak.ts:235  number: 4294967296 becomes 4294967297

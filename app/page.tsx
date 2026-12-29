@@ -31,9 +31,10 @@ export default function Home() {
               ["#research", "Research"],
               ["#education", "Education"],
               ...(hasContact ? [["#contact", "Contact"]] : []),
+              // A narrow phone has the CV button in view already, and no room for a sixth link.
               ...(filled(cv) ? [[cv, "CV"]] : []),
             ].map(([href, text]) => (
-              <li key={href}>
+              <li key={href} className={href === cv ? "max-sm:hidden" : undefined}>
                 <a
                   href={href}
                   className="flex min-h-11 min-w-11 items-center justify-center px-2 underline-offset-4 hover:underline sm:px-3"
