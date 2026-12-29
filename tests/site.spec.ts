@@ -87,6 +87,8 @@ test("a shared link has a title, a description and a picture", async ({ page, re
   expect(await meta("og:title")).toContain(profile.name);
   expect(await meta("og:description")).toBe(profile.intro);
   const address = new URL((await meta("og:image"))!);
+  // The address Render gives the build, unless the owner wrote one. See scripts/build-for-tests.mts.
+  expect(address.origin).toBe(new URL(profile.siteUrl || "https://portfolio.onrender.com").origin);
   const image = await request.get(address.pathname);
   expect(image.headers()["content-type"]).toBe("image/png");
   const bytes = await image.body();

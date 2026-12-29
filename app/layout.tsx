@@ -48,8 +48,11 @@ const picture = {
   alt: `${profile.name}, microbiology. A streaked blood agar plate.`,
 };
 
+// Render tells the build which address it will be served from.
+const address = filled(profile.siteUrl) ? profile.siteUrl : process.env.RENDER_EXTERNAL_URL;
+
 export const metadata: Metadata = {
-  metadataBase: filled(profile.siteUrl) ? new URL(profile.siteUrl) : undefined,
+  metadataBase: address ? new URL(address) : undefined,
   title,
   description: profile.intro,
   openGraph: { title, description: profile.intro, type: "profile", locale: "en", images: picture },

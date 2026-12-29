@@ -20,7 +20,8 @@ export const profile: Profile = {
     // { label: "LinkedIn", url: "https://www.linkedin.com/in/your-name" },
   ],
 
-  // The address of the site once it is online, such as "https://example.com".
+  // The address of the site, such as "https://example.com". Render fills in its
+  // own address, so there you need this only for a domain of your own.
   siteUrl: "",
 
   education: [{ degree: "Bachelor’s degree in Microbiology", school: "", year: "" }],

@@ -11,7 +11,8 @@ for (const [folder, profile] of [
 ]) {
   const { status } = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
     stdio: "inherit",
-    env: { ...process.env, TEST_PROFILE: profile },
+    // Render gives a build its address this way. The full profile has an address of its own.
+    env: { ...process.env, TEST_PROFILE: profile, RENDER_EXTERNAL_URL: "https://portfolio.onrender.com" },
   });
   if (status) process.exit(status);
   rmSync(folder, { recursive: true, force: true });

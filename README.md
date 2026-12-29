@@ -45,13 +45,15 @@ npm run content:check
 
 `npm run build` writes the finished site to the `out` folder as plain files. `npm start` shows it at http://localhost:3000.
 
-Any static host can serve that folder. To use Cloudflare Pages, which is free for a site like this:
+The site is set up for [Render](https://render.com), which hosts static sites for free. Render builds it from a Git repository, and `render.yaml` holds the settings.
 
-1. Sign in: `npx wrangler login`. A browser opens. Press Allow.
-2. Publish: `npm run build`, then `npx wrangler pages deploy out --project-name=NAME`. Put a name of your own in place of `NAME`. The first time, it asks to create the project. You get an address such as https://NAME.pages.dev.
-3. Write that address on the `siteUrl` line in `content/profile.ts`, then do step 2 again. Shared links need it to show their picture.
+1. Put this project in a GitHub repository. A private one works.
+2. Sign in to the [Render Dashboard](https://dashboard.render.com), choose New, then Blueprint, and pick the repository. The first time, Render asks for access to it on GitHub.
+3. Approve what it lists. When the build is done, Render shows the address, which ends in `.onrender.com`.
 
-After any change, do step 2 again. There are no passwords, keys or other settings in this project.
+After that, every push to the main branch updates the site. There are no passwords or keys in this project.
+
+Any other static host can serve the `out` folder too. There, or with a domain of your own, write the address on the `siteUrl` line in `content/profile.ts` before you build. Shared links need it to show their picture.
 
 ## Change it safely
 

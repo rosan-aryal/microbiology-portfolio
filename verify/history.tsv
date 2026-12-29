@@ -60,3 +60,5 @@ ts	id	event	commit	hash	note	result
 2026-12-29T02:22:31Z	streaked-plate-grows	run	1d6c83a	9dad14bbdb691cd6	exit 0, 1.9 s	holds
 2026-12-29T02:22:33Z	profile-check	run	1d6c83a	45094342a7a72bc8	exit 0, 0.9 s	holds
 2026-12-29T02:22:34Z	textbook-thins	run	1d6c83a	9dad14bbdb691cd6	exit 0, 6.4 s	holds
+2026-12-29T08:54:26Z	profile-check	run	290fd9b	cc0588ecf89db131	exit 0, 1.2 s	holds
+2026-12-29T08:54:35Z	profile-check	sync	290fd9b	cc0588ecf89db131	only the wording of the siteUrl hint changed, the rule is the same	holds

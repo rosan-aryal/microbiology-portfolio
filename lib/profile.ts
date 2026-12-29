@@ -60,7 +60,7 @@ export function missingFacts(profile: Profile): Finding[] {
   need("intro", profile.intro, "One or two sentences about you.");
   need("email", profile.email, "The address people should write to. Without it nobody can reach you.");
   need("cv", profile.cv, 'Put the file in the public folder, then write "/cv.pdf".');
-  need("siteUrl", profile.siteUrl, "The address of the site once it is online. Shared links need it.");
+  need("siteUrl", profile.siteUrl, "The address of the site, for shared links. Render fills in its own.");
   need("links", profile.links.map((link) => link.url), "LinkedIn, ORCID, Google Scholar or similar.");
 
   if (!profile.education.length) need("education", "", "Your degree, school and year.");
