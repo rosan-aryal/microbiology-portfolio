@@ -83,3 +83,19 @@ ts	id	event	commit	hash	note	result
 2026-12-29T09:37:38Z	edit-line	run	6594fa8	47fe86e2eaa12603	exit 0, 3.4 s	holds
 2026-12-29T09:38:23Z	profile-check	mutate	6594fa8	8566776a5194ff66	killed 24, survived 0, invalid 0. 24 planted of 164 possible, seed 1. Report in verify/mutation/profile-check.txt	killed 24 of 24
 2026-12-29T09:39:10Z	edit-line	mutate	6594fa8	47fe86e2eaa12603	killed 14, survived 6, invalid 0. 20 planted of 25 possible, seed 1. Report in verify/mutation/edit-line.txt	killed 14 of 20
+2026-12-29T09:56:51Z	no-cell-lost	run	aab6f88	fd008ea3dc00d39d	exit 0, 1.6 s	holds
+2026-12-29T09:56:53Z	one-colony-per-cell	run	aab6f88	fd008ea3dc00d39d	exit 0, 1.7 s	holds
+2026-12-29T09:56:54Z	flame-kills-all	run	aab6f88	fd008ea3dc00d39d	exit 0, 1.6 s	holds
+2026-12-29T09:56:56Z	steps-only-when-allowed	run	aab6f88	fd008ea3dc00d39d	exit 0, 1.4 s	holds
+2026-12-29T09:56:57Z	streaked-plate-grows	run	aab6f88	fd008ea3dc00d39d	exit 0, 1.4 s	holds
+2026-12-29T09:56:59Z	profile-check	run	aab6f88	3ef116b1368cdc0a	exit 0, 3.5 s	holds
+2026-12-29T09:57:02Z	textbook-thins	run	aab6f88	fd008ea3dc00d39d	exit 0, 5.7 s	holds
+2026-12-29T09:57:08Z	edit-line	run	aab6f88	47fe86e2eaa12603	exit 0, 3.4 s	holds
+2026-12-29T09:57:12Z	no-cell-lost	sync	aab6f88	fd008ea3dc00d39d	help keeps clear of old streaks, every host label checked, status field added	holds
+2026-12-29T09:57:12Z	one-colony-per-cell	sync	aab6f88	fd008ea3dc00d39d	help keeps clear of old streaks, every host label checked, status field added	holds
+2026-12-29T09:57:13Z	flame-kills-all	sync	aab6f88	fd008ea3dc00d39d	help keeps clear of old streaks, every host label checked, status field added	holds
+2026-12-29T09:57:13Z	steps-only-when-allowed	sync	aab6f88	fd008ea3dc00d39d	help keeps clear of old streaks, every host label checked, status field added	holds
+2026-12-29T09:57:14Z	streaked-plate-grows	sync	aab6f88	fd008ea3dc00d39d	help keeps clear of old streaks, every host label checked, status field added	holds
+2026-12-29T09:57:14Z	profile-check	sync	aab6f88	3ef116b1368cdc0a	help keeps clear of old streaks, every host label checked, status field added	holds
+2026-12-29T09:57:15Z	textbook-thins	sync	aab6f88	fd008ea3dc00d39d	help keeps clear of old streaks, every host label checked, status field added	holds
+2026-12-29T09:57:15Z	edit-line	sync	aab6f88	47fe86e2eaa12603	help keeps clear of old streaks, every host label checked, status field added	holds

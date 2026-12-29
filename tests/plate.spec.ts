@@ -188,6 +188,8 @@ test("by keyboard alone, with reduced motion", async ({ page }) => {
   };
   await press("Streak it yourself");
   await expectAccessible(page);
+  await press("Incubate");
+  await expect(status(page)).toContainText("Drag across the agar first");
   for (let pass = 1; pass <= 4; pass++) {
     await press("Do this streak for me");
     if (pass < 4) await press("Flame the loop");
@@ -202,7 +204,9 @@ test("with reduced motion, a double-click on Incubate keeps the result", async (
   await button(page, "Streak it yourself").click();
   for (let pass = 1; pass <= 4; pass++) {
     await button(page, "Do this streak for me").click();
-    if (pass < 4) await button(page, "Flame the loop").click();
+    // The second half of the last one lands where Incubate is about to be.
+    if (pass < 4) await button(page, "Flame the loop").dblclick();
+    if (pass < 4) await expect(status(page)).toHaveText(new RegExp(`^Streak ${pass + 1} of 4\\. The loop is clean|^Streak ${pass + 1} of 4\\. Cross`));
   }
   // Now Incubate sits where "Streak another plate" is about to appear.
   await button(page, "Incubate").dblclick();
@@ -259,6 +263,9 @@ test("too early, stopped halfway and pressed twice", async ({ page }) => {
   await button(page, "Incubate").click({ force: true });
   await expect(status(page)).toHaveText("Streak 1 of 4. Drag across the agar first, then incubate.");
 
+  // What was said too early is gone once the streak is drawn, or it would cover the result.
+  await button(page, "Do this streak for me").click();
+  await expect(status(page)).toHaveText("Streak 1 of 4. That is long enough. Flame the loop.", { timeout: 10_000 });
   await button(page, "Do this streak for me").click();
   await button(page, "Stop").click();
   await expect(plate(page)).toHaveAttribute("data-phase", "sample");

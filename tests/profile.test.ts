@@ -61,13 +61,13 @@ test("an entry with only a title has no detail", () => {
 
 test("emails and links that would not work are refused", () => {
   const fields = (change: Partial<Profile>) => mistakes({ ...complete, ...change }).map((item) => item.field);
-  for (const email of ["a@b", "a b@c.de", "@c.de", "a@c.", "a@@c.de", "a@c.de?cc=x@y.z", "a@abc/xyz.com", "a@x.y,", "a@x.com?subject=Hello", "a..b@c.de", ".a@c.de", "a@-c.de", "a@1.2", "a?b@c.de", "Me <a@c.de>"]) {
+  for (const email of ["a@b", "a b@c.de", "@c.de", "a@c.", "a@@c.de", "a@c.de?cc=x@y.z", "a@abc/xyz.com", "a@x.y,", "a@x.com?subject=Hello", "a..b@c.de", ".a@c.de", "a@-c.de", "a@1.2", "a@b.-com", "a@example.com-", `a@${"b".repeat(64)}.com`, "a?b@c.de", "Me <a@c.de>"]) {
     assert.deepEqual(fields({ email }), ["email"], email);
   }
   for (const email of ["", "a@b.co", "first.last+tag@mail.example.ac.in"]) {
     assert.deepEqual(fields({ email }), [], email);
   }
-  for (const siteUrl of ["example.com", "javascript:alert(1)", "https://localhost", "https://a b.com", "https://.", "https://example..com", "https://-a.com", "ftp://a.com"]) {
+  for (const siteUrl of ["example.com", "javascript:alert(1)", "https://localhost", "https://a b.com", "https://.", "https://example..com", "https://-a.com", "https://example.-com", "https://example.org-/a", "ftp://a.com"]) {
     assert.deepEqual(fields({ siteUrl }), ["siteUrl"], siteUrl);
   }
   for (const cv of ["cv.pdf", "/my cv.pdf", "//evil.example.com", "/", "/cv.docx", "/cv.pdf?x"]) {

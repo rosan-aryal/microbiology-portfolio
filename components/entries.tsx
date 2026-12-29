@@ -72,7 +72,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
               {isWebAddress(project.link) && (
                 <a
                   href={project.link}
-                  className="label mt-4 inline-flex min-h-11 items-center underline underline-offset-4 hover:text-glass"
+                  className="label mt-4 inline-flex min-h-11 max-w-full items-center wrap-anywhere underline underline-offset-4 hover:text-glass"
                 >
                   Read it at {new URL(project.link).hostname.replace(/^www\./, "")}
                 </a>

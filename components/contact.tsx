@@ -28,10 +28,10 @@ export function ContactSection({
         {shown.length > 0 && (
           <ul className="label mt-8 flex flex-wrap gap-x-8">
             {shown.map((link) => (
-              <li key={link.url}>
+              <li key={link.url} className="max-w-full">
                 <a
                   href={link.url}
-                  className="flex min-h-11 min-w-11 items-center underline underline-offset-4 hover:text-agar"
+                  className="flex min-h-11 min-w-11 items-center wrap-anywhere underline underline-offset-4 hover:text-agar"
                 >
                   {link.label}
                 </a>

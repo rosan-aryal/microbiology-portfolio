@@ -24,7 +24,7 @@ test("teaching, lab, research and education are one click away", async ({ page }
     ["Teaching", profile.teaching.statement],
     ["Lab", profile.lab.statement],
     ["Research", profile.research.statement],
-    ["Education", "Education"],
+    ...(profile.education.some((item) => item.degree) ? [["Education", "Education"]] : []),
   ]) {
     await page.getByRole("navigation").getByRole("link", { name: link, exact: true }).click();
     await expect(page.getByRole("heading", { name: heading })).toBeInViewport();

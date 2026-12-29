@@ -20,7 +20,14 @@ export type Project = {
   link: string;
 };
 
-export type Education = { degree: string; school: string; year: string };
+export type Education = {
+  /** An entry without a degree stays off the site. */
+  degree: string;
+  school: string;
+  year: string;
+  /** Shown until there is a year, such as "Completed" or "In progress". */
+  status: string;
+};
 
 export type Profile = {
   name: string;
@@ -74,7 +81,7 @@ export function missingFacts(profile: Profile): Finding[] {
 
   if (!profile.education.length) need("education", "", "Your degree, school and year.");
   profile.education.forEach((item, i) => {
-    need(`education[${i}].degree`, item.degree, "The name of the degree.");
+    need(`education[${i}].degree`, item.degree, "The name of the degree. Without it this entry stays off the site.");
     need(`education[${i}].school`, item.school, "The college or university.");
     need(`education[${i}].year`, item.year, "The year you finished.");
   });
@@ -153,13 +160,20 @@ export function mistakes(profile: Profile, files?: string[]): Finding[] {
 }
 
 /** Letters, digits and inner hyphens between dots, and an ending that is not a number. */
-const isHost = (host: string) =>
-  /^([\p{L}\p{N}]([\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+[\p{L}\p{N}-]*\p{L}[\p{L}\p{N}-]*$/u.test(host);
+const isHost = (host: string) => {
+  const labels = host.split(".");
+  return (
+    labels.length > 1 &&
+    host.length <= 253 &&
+    labels.every((label) => /^[\p{L}\p{N}]([\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?$/u.test(label)) &&
+    /\p{L}/u.test(labels[labels.length - 1])
+  );
+};
 
 function isEmail(text: string) {
   const [name, host, ...more] = text.split("@");
   // Only marks that also work in a mailto link.
-  return !more.length && /^[\p{L}\p{N}_+'-]+(\.[\p{L}\p{N}_+'-]+)*$/u.test(name) && isHost(host ?? "");
+  return !more.length && name.length <= 64 && /^[\p{L}\p{N}_+'-]+(\.[\p{L}\p{N}_+'-]+)*$/u.test(name) && isHost(host ?? "");
 }
 
 export function isWebAddress(text: string) {

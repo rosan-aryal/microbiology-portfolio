@@ -10,6 +10,7 @@ import { filled, hasContact } from "@/lib/profile";
 export default function Home() {
   const { name, intro, email, cv, education, teaching, lab, research } = profile;
   const contact = hasContact(profile);
+  const degrees = education.filter((item) => filled(item.degree));
   const techniques = lab.techniques.filter(filled);
   const longest = Math.max(4, ...name.split(/\s+/).map((word) => word.length));
 
@@ -29,7 +30,7 @@ export default function Home() {
               ["#teaching", "Teaching"],
               ["#lab", "Lab"],
               ["#research", "Research"],
-              ["#education", "Education"],
+              ...(degrees.length ? [["#education", "Education"]] : []),
               ...(contact ? [["#contact", "Contact"]] : []),
               // A narrow phone has the CV button in view already, and no room for a sixth link.
               ...(filled(cv) ? [[cv, "CV"]] : []),
@@ -111,24 +112,30 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="education" className="shell py-20 lg:py-28">
-          <h2 className="label text-quiet">Education</h2>
-          <ul className="mt-4 space-y-8">
-            {education
-              .filter((item) => filled(item.degree))
-              .map((item) => (
-                <li key={item.degree + item.school}>
-                  <p className="display max-w-[22ch] text-[clamp(1.75rem,1.2rem+2.2vw,3.25rem)] leading-[1.05]">
-                    {item.degree}
-                  </p>
-                  <p className="mt-3 text-lead">
-                    {[item.school, item.year].filter(filled).join(", ") || "Completed"}
-                  </p>
-                </li>
-              ))}
-          </ul>
-          <Note of="education" />
-        </section>
+        {/* With no degree there is no section, except as a reminder while editing. */}
+        {(degrees.length > 0 || process.env.NODE_ENV !== "production") && (
+          <section id="education" className="shell py-20 lg:py-28">
+            <h2 className="label text-quiet">Education</h2>
+            <ul className="mt-4 space-y-8">
+              {degrees.map((item, i) => {
+                const lines = [[item.school, item.year].filter(filled).join(", "), filled(item.year) ? "" : item.status];
+                return (
+                  <li key={i}>
+                    <p className="display max-w-[22ch] text-[clamp(1.75rem,1.2rem+2.2vw,3.25rem)] leading-[1.05]">
+                      {item.degree}
+                    </p>
+                    {lines.filter(filled).map((line) => (
+                      <p key={line} className="mt-3 text-lead">
+                        {line}
+                      </p>
+                    ))}
+                  </li>
+                );
+              })}
+            </ul>
+            <Note of="education" />
+          </section>
+        )}
 
         {contact && <ContactSection email={email} links={profile.links} />}
       </main>

@@ -235,7 +235,8 @@ const TURNS = Array.from({ length: 24 }, (_, i) => (Math.ceil(i / 2) * (i % 2 ? 
 /**
  * The textbook streak for this pass, turned or mirrored to fit what is already on
  * the plate: it crosses the last streak and keeps clear of the ones before. After
- * textbook streaks that is the textbook streak itself. Null when no cells are in reach.
+ * textbook streaks that is the textbook streak itself. Null when every way misses the
+ * last streak or drags cells out of an older one.
  */
 export function pathFor(plate: Plate): { x: number; y: number }[] | null {
   const book = textbookPath(plate.pass);
@@ -251,10 +252,11 @@ export function pathFor(plate: Plate): { x: number; y: number }[] | null {
       let last = 0;
       let older = 0;
       for (const mark of earlier) {
-        // Every third point is enough: they are closer together than twice the loop's reach.
+        // Every third point is enough, with a wider berth for the streaks to keep clear of.
+        const reach = mark.pass === plate.pass - 1 ? TOUCH : TOUCH * 1.3;
         let hit = false;
         for (let i = 0; i < path.length && !hit; i += 3) {
-          hit = (path[i].x - mark.x) ** 2 + (path[i].y - mark.y) ** 2 <= TOUCH ** 2;
+          hit = (path[i].x - mark.x) ** 2 + (path[i].y - mark.y) ** 2 <= reach ** 2;
         }
         if (hit && mark.pass === plate.pass - 1) last += mark.cells;
         else if (hit) older += mark.cells;
@@ -262,7 +264,7 @@ export function pathFor(plate: Plate): { x: number; y: number }[] | null {
       // A textbook streak crosses about a quarter of the cells in the last one.
       if (turn === 0 && flip === 1 && !older && last > total * 0.1) return book;
       const score = older * 3 + Math.abs(last - total / 4);
-      if (last > 0 && (!best || score < best.score)) best = { path, score };
+      if (last > older * 4 && (!best || score < best.score)) best = { path, score };
     }
   }
   return best && best.path;

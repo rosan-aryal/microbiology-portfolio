@@ -28,8 +28,8 @@ const CIRCLE_MS = 900;
 const FLAME_MS = 800;
 /** Points of the textbook streak drawn in a millisecond, whatever the screen's frame rate. */
 const PACE = 0.24;
-/** With reduced motion nothing grows, but the buttons still wait out the second half of a double-click. */
-const SETTLE_MS = 600;
+/** A second click this soon and this near is half of a double-click, not a press on the button that just moved there. */
+const AGAIN = { ms: 500, px: 9 };
 /** A streak this much of the textbook one is long enough to thin the cells. */
 const ENOUGH = 0.6;
 
@@ -45,6 +45,7 @@ export function StreakPlate() {
   const [growing, setGrowing] = useState(false);
   const [hint, setHint] = useState("");
   const ready = useReady();
+  const pressed = useRef({ x: 0, y: 0, at: -Infinity });
 
   // What the next frame draws. Kept out of React so a drag costs no renders.
   const live = useRef({
@@ -85,6 +86,7 @@ export function StreakPlate() {
       live.current.plate = next;
       live.current.guide = next?.phase === "streaking" && !next.touched ? pathFor(next) : null;
       setPlate(next);
+      setHint("");
       paint();
     },
     [paint],
@@ -132,7 +134,6 @@ export function StreakPlate() {
     // Drawn at once, so what is measured below has the new buttons in it.
     flushSync(() => {
       setGrowing(false);
-      setHint("");
       show(fresh);
     });
     // On a phone the button can be pressed with half the plate off the screen.
@@ -149,16 +150,16 @@ export function StreakPlate() {
   const putBack = () => {
     live.current.run++;
     setBusy(false);
-    setHint("");
     show(null);
   };
 
   /** Draw this pass, fitted to the streaks already on the plate. */
   const streakForThem = async (from: Plate) => {
     let next = from;
+    setHint("");
     const path = pathFor(from);
     if (!path) {
-      setHint(`Streak ${from.pass} of ${PASSES}. There are too few cells left to spread. Incubate now, or stop and start again.`);
+      setHint(`Streak ${from.pass} of ${PASSES}. I see no clear path on from your last streak. Carry on by hand, incubate now, or stop and start again.`);
       return next;
     }
     const place = (point: Point) => {
@@ -211,17 +212,15 @@ export function StreakPlate() {
     live.current.loop = null;
     live.current.growth = live.current.circled = calm() ? 1 : 0;
     show(next);
+    if (calm()) return;
     setGrowing(true);
-    const still = calm();
     const grown = await animate((elapsed) => {
-      if (still) return elapsed < SETTLE_MS;
       live.current.growth = Math.min(1, elapsed / GROW_MS);
       paint();
       return elapsed < GROW_MS;
     });
     if (!grown) return;
     setGrowing(false);
-    if (still) return;
     await animate((elapsed) => {
       live.current.circled = Math.min(1, elapsed / CIRCLE_MS);
       paint();
@@ -364,6 +363,14 @@ export function StreakPlate() {
         className="mt-6 sideways:mt-0"
         // A double-click on a button that goes away would select the words beside it.
         onMouseDown={(event) => event.detail > 1 && event.preventDefault()}
+        onClickCapture={(event) => {
+          // A key press has no place on the screen, and focus moves away after one.
+          if (!event.detail) return;
+          const { x, y, at } = pressed.current;
+          const near = Math.hypot(event.clientX - x, event.clientY - y) < AGAIN.px;
+          if (near && event.timeStamp - at < AGAIN.ms) event.stopPropagation();
+          else pressed.current = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+        }}
       >
         <p
           ref={statusRef}
@@ -371,13 +378,15 @@ export function StreakPlate() {
           tabIndex={-1}
           className="min-h-[4.8em] max-w-[56ch] outline-none max-[22.5rem]:min-h-[6.4em] sm:min-h-[3.2em] sideways:min-h-0 sideways:text-label"
         >
-          {hint || (growing ? "Incubating. Each cell left on the agar is dividing into a colony." : describe(plate, busy))}
+          {growing
+            ? "Incubating. Each cell left on the agar is dividing into a colony."
+            : (plate?.phase !== "grown" && hint) || describe(plate, busy)}
         </p>
         <noscript>
           <p className="label mt-2 text-quiet">Streaking the plate yourself needs JavaScript.</p>
         </noscript>
         <div className={`${ready ? "" : "invisible"} mt-4 flex min-h-12 flex-wrap gap-3 sideways:mt-3 sideways:gap-2 sideways:[&_button]:min-h-11 sideways:[&_button]:px-2.5`}>
-          {/* Nothing to press while it grows: a second click on Incubate would land on a new plate. */}
+          {/* Nothing to press while it grows. */}
           {!streaking && !busy && !growing && (
             <>
               <Button

@@ -4,8 +4,8 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { build } from "esbuild";
 import type { Profile } from "../lib/profile.ts";
-import { profile as shipped } from "../content/profile.ts";
 import { profile as complete } from "./fixtures/complete.ts";
+import { profile as partial } from "./fixtures/partial.ts";
 
 type Mode = "development" | "production";
 const require = createRequire(import.meta.url);
@@ -50,7 +50,7 @@ const orcid = { label: "ORCID", url: "https://orcid.org/0000-0000-0000-0000" };
 
 test("the contact section is there for an email, a link or both, and gone without", () => {
   for (const [email, links] of [["", []], ["", [orcid]], ["a@b.co", []], ["a@b.co", [orcid]]] as const) {
-    const html = live({ ...shipped, email, links: [...links] });
+    const html = live({ ...partial, email, links: [...links] });
     const some = !!email || links.length > 0;
     assert.equal(html.includes('id="contact"'), some);
     assert.equal(html.includes('href="#contact"'), some);
@@ -61,7 +61,7 @@ test("the contact section is there for an email, a link or both, and gone withou
 });
 
 test("while editing, a half-filled entry still says what is missing, and the built page never does", () => {
-  const profile = structuredClone(shipped);
+  const profile = structuredClone(partial);
   profile.teaching.roles[0].place = "Example School";
   profile.education[0].school = "Example College";
   profile.links = [orcid];
@@ -79,8 +79,8 @@ test("while editing, a half-filled entry still says what is missing, and the bui
 });
 
 test("a job with only a title says why it is not on the page", () => {
-  const roles = [...shipped.teaching.roles, { title: "Science tutor", place: "", dates: "", did: [] }];
-  const html = dev({ ...shipped, teaching: { ...shipped.teaching, roles } });
+  const roles = [...partial.teaching.roles, { title: "Science tutor", place: "", dates: "", did: [] }];
+  const html = dev({ ...partial, teaching: { ...partial.teaching, roles } });
   assert.match(html, /stays off the site until it has more than a title\.[^]*teaching\.roles\[1\]\.place/);
 });
 
@@ -93,5 +93,23 @@ test("a half-typed address or an empty heading never breaks the preview, and say
   assert.ok(!html.includes('href="example.org/thesis"'));
   for (const field of ["research.projects[0].link", "siteUrl", "lab.statement"]) {
     assert.ok(html.includes(`>${field}</code>`), `${field} has no note`);
+  }
+});
+
+test("a degree says it is completed only when the profile does, and no degree means no section", () => {
+  const words = (education: Profile["education"]) => {
+    const html = live({ ...partial, education });
+    return html.includes('id="education"') ? html.split('id="education"')[1].split("</section>")[0].replace(/<[^>]+>/g, "|") : "";
+  };
+  const blank = { degree: "Master of Science", school: "", year: "", status: "" };
+  assert.match(words(partial.education), /Completed/);
+  assert.doesNotMatch(words([blank]), /Completed/i);
+  assert.match(words([{ ...blank, school: "Example School", status: "In progress" }]), /Example School\|.*In progress/);
+  assert.doesNotMatch(words([{ ...blank, year: "2026", status: "Completed" }]), /Completed/);
+  for (const education of [[], [{ ...blank, degree: "", school: "Example School", year: "2026" }]]) {
+    assert.equal(words(education), "");
+    const profile = { ...partial, education };
+    assert.ok(!live(profile).includes("#education"));
+    assert.ok(dev(profile).includes(education.length ? ">education[0].degree</code>" : ">education</code>"));
   }
 });

@@ -46,6 +46,14 @@ test("a long, full page fits a small phone and has no accessibility problems", a
   expect(rows).toBe(1);
 });
 
+test("a link labelled with its whole address wraps at twice the text size", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await page.addStyleTag({ content: "html { font-size: 200% !important }" });
+  await page.locator("#contact li a").first().evaluate((link) => (link.textContent = "https://www.linkedin.com/in/example-name"));
+  await expectNoSideScroll(page);
+});
+
 test("get in touch: write an email or copy the address", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");

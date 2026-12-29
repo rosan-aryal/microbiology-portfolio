@@ -167,6 +167,30 @@ test("after textbook streaks the help is the textbook, and with nothing in reach
   assert.equal(pathFor(flame(drag(newPlate(1, 1), 0, 0))), null);
 });
 
+test("the help never goes back through an old streak, wherever the first one was drawn", () => {
+  const cells = (plate: ReturnType<typeof newPlate>, before: number) =>
+    [...Array(before - 1)].reduce((sum: number, _, i) => sum + inPass(plate, i + 1), 0);
+  let refused = 0;
+  for (const from of [0.78, 0.5, 0.25, 0]) {
+    for (const [strokes, inward] of [[1, 0], [8, 0.025], [8, 0.05], [14, 0.08]]) {
+      let plate = zigzag(strokes, 0.45, from, inward, 1);
+      for (let pass = 2; pass <= 4; pass++) {
+        plate = flame(plate);
+        const path = pathFor(plate);
+        if (!path) {
+          refused++;
+          break;
+        }
+        const [old, last] = [cells(plate, pass - 1), inPass(plate, pass - 1)];
+        for (const { x, y } of path) plate = drag(plate, x, y);
+        const [fromOld, fromLast] = [old - cells(plate, pass - 1), last - inPass(plate, pass - 1)];
+        assert.ok(fromOld <= Math.max(3, fromLast / 2), `from ${from}, ${strokes} strokes, streak ${pass}: ${fromOld} old, ${fromLast} last`);
+      }
+    }
+  }
+  assert.ok(refused > 0, "none of these plates was hard");
+});
+
 test("a later streak that crosses nothing has picked up nothing", () => {
   const clean = flame(zigzag(8, 0.45, 0.78, 0.05, 0));
   assert.equal(hasPickedUp(drag(clean, 0, -0.7)), false);

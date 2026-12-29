@@ -24,7 +24,10 @@ export const profile: Profile = {
   // own address, so there you need this only for a domain of your own.
   siteUrl: "",
 
-  education: [{ degree: "Bachelor’s degree in Microbiology", school: "", year: "" }],
+  education: [
+    // The status shows until you fill in the year.
+    { degree: "Bachelor’s degree in Microbiology", school: "", year: "", status: "Completed" },
+  ],
 
   teaching: {
     statement: "I have taught.",

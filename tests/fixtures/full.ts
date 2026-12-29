@@ -13,8 +13,8 @@ export const profile: Profile = {
     { label: "ORCID", url: "https://orcid.example.com/0000-0000-0000-0000" },
   ],
   education: [
-    { degree: "Bachelor’s degree in Microbiology", school: "Example University", year: "2001" },
-    { degree: "School certificate in Science", school: "Example Higher Secondary School", year: "1998" },
+    { degree: "Bachelor’s degree in Microbiology", school: "Example University", year: "2001", status: "Completed" },
+    { degree: "School certificate in Science", school: "Example Higher Secondary School", year: "1998", status: "" },
   ],
   teaching: {
     statement: "I have taught.",
