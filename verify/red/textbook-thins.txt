@@ -1,36 +1,62 @@
 # made by 100x verify mutate
 # command: node --test tests/streak.test.ts
-# defect: lib/streak.ts:13 number: 4 becomes 5
+# defect: lib/streak.ts:211 number: 8 becomes 9
 # exit: 1
-# digest: 67619a8eec0b5226
-FAIL  textbook-thins. a planted defect made the check fail at lib/streak.ts:13: number: 4 becomes 5 (exit 1)
-file://<project>/lib/streak.ts:178
-  const { turn, strokes, depth, inward, back, ahead, crossing } = PATTERN[pass - 1];
-          ^
-
-TypeError: Cannot destructure property 'turn' of 'PATTERN[(pass - 1)]' as it is undefined.
-    at textbookPath (file://<project>/lib/streak.ts:178:11)
-    at textbookPlate (file://<project>/lib/streak.ts:213:28)
-    at file://<project>/tests/streak.test.ts:19:51
-    at Array.map (<anonymous>)
-    at file://<project>/tests/streak.test.ts:19:30
-    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
-
-Node.js v24.14.0
-✖ tests\streak.test.ts (5470.6303ms)
-ℹ tests 1
+# digest: cb3d8f91c3fad25e
+FAIL  textbook-thins. a planted defect made the check fail at lib/streak.ts:211: number: 8 becomes 9 (exit 1)
+✔ a new plate, in full (3.398ms)
+✔ the textbook way thins the cells in every pass, for 40 plates (8.7394ms)
+✖ each textbook streak crosses the one before it and stays clear of the rest (56.6668ms)
+✔ a short first streak with no flaming leaves almost nothing alone (2669.5546ms)
+✔ a flamed loop on clear agar leaves no cells (0.7591ms)
+✔ the same seed gives the same plate (155.6618ms)
+✔ a drag is cut into even steps, however fast the hand (0.359ms)
+✔ when every cell was burned the plate still incubates, and stays empty (0.2215ms)
+✔ a clean loop picks up from an earlier streak it touches, and not from its own or one out of reach (0.2429ms)
+✔ crowded colonies stay smaller than ones with room, and alone means clear agar around (73.6415ms)
+✖ the still pictures show the plate these rules make (100.0205ms)
+ℹ tests 11
 ℹ suites 0
-ℹ pass 0
-ℹ fail 1
+ℹ pass 9
+ℹ fail 2
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 5892.5859
+ℹ duration_ms 7871.2794
 
 ✖ failing tests:
 
-test at tests\streak.test.ts:1:1
-✖ tests\streak.test.ts (5470.6303ms)
-  'test failed'
+test at tests\streak.test.ts:39:1
+✖ each textbook streak crosses the one before it and stays clear of the rest (56.6668ms)
+  RangeError: Maximum call stack size exceeded
+      at nearest (file://<project>/tests/streak.test.ts:41:10)
+      at TestContext.<anonymous> (file://<project>/tests/streak.test.ts:42:68)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\streak.test.ts:108:1
+✖ the still pictures show the plate these rules make (100.0205ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'ab5811a6a08ab0c7'
+  - '2f5e921bc87b68ea'
+  
+      at TestContext.<anonymous> (file://<project>/tests/streak.test.ts:118:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ab5811a6a08ab0c7',
+    expected: '2f5e921bc87b68ea',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

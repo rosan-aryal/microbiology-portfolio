@@ -52,3 +52,11 @@ ts	id	event	commit	hash	note	result
 2026-12-29T01:57:56Z	streaked-plate-grows	sync	3c822b6	9dad14bbdb691cd6	gap for alone went from 0.012 to 0.045, neighbours are looked up further, the fourth textbook streak was reshaped. drag, flame and incubate move cells as before	holds
 2026-12-29T01:57:57Z	textbook-thins	run	3c822b6	9dad14bbdb691cd6	exit 0, 15.6 s	holds
 2026-12-29T01:58:13Z	textbook-thins	sync	3c822b6	9dad14bbdb691cd6	gap for alone went from 0.012 to 0.045, neighbours are looked up further, the fourth textbook streak was reshaped. drag, flame and incubate move cells as before	holds
+2026-12-29T02:22:16Z	textbook-thins	mutate	1d6c83a	9dad14bbdb691cd6	killed 23, survived 1, invalid 0. 24 planted of 28 possible, seed 1. Report in verify/mutation/textbook-thins.txt	killed 23 of 24
+2026-12-29T02:22:25Z	no-cell-lost	run	1d6c83a	9dad14bbdb691cd6	exit 0, 1.6 s	holds
+2026-12-29T02:22:26Z	one-colony-per-cell	run	1d6c83a	9dad14bbdb691cd6	exit 0, 1.6 s	holds
+2026-12-29T02:22:28Z	flame-kills-all	run	1d6c83a	9dad14bbdb691cd6	exit 0, 1.6 s	holds
+2026-12-29T02:22:29Z	steps-only-when-allowed	run	1d6c83a	9dad14bbdb691cd6	exit 0, 1.6 s	holds
+2026-12-29T02:22:31Z	streaked-plate-grows	run	1d6c83a	9dad14bbdb691cd6	exit 0, 1.9 s	holds
+2026-12-29T02:22:33Z	profile-check	run	1d6c83a	45094342a7a72bc8	exit 0, 0.9 s	holds
+2026-12-29T02:22:34Z	textbook-thins	run	1d6c83a	9dad14bbdb691cd6	exit 0, 6.4 s	holds
