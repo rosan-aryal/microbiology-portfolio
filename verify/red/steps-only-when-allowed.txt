@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: node verify/streak-check.mjs
+# defect: lib/streak.ts:74 logic: || becomes &&
+# exit: 1
+# digest: 09c09ce315ff6c21
+FAIL  steps-only-when-allowed. a planted defect made the check fail at lib/streak.ts:74: logic: || becomes && (exit 1)
+Model streak plate, 300 cells, up to 4 drags. 2947 states, 2946 transitions, deepest path 8.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes the plate starts with 300 cells and gets at most 4 drags, at three places on the agar
+  assumes one seed for the random numbers, so other seeds are covered by tests/streak.test.ts and not here
+  assumes every step that stays possible is eventually taken (strong fairness): the visitor does incubate in the end
+  assumes drag may set plate.seed to anything the invariants allow: the seed only moves the random numbers on
+  assumes drag may set plate to anything the invariants allow: its fields are judged one by one below
+  assumes incubate may set plate.seed to anything the invariants allow: the seed only moves the random numbers on
+  assumes incubate may set plate to anything the invariants allow: its fields are judged one by one below
+pass  inv:no-cell-made-or-lost. 2947 states checked, exhaustive
+pass  inv:whole-cells. 2947 states checked, exhaustive
+pass  inv:pass-in-bounds. 2947 states checked, exhaustive
+pass  inv:colonies-only-when-grown. 2947 states checked, exhaustive
+pass  guard:drag. 17682 enabled and refused cases agree with the implementation, every refusal the state back as it was, exhaustive
+FAIL  post:drag. a drag only takes cells from earlier passes and moves no mark (and 96 more). Steps: drag([0,0]), drag([0,0]).
+pass  pinned:drag. drags pinned. Each was asked against up to 6 other values, a sample and not a proof
+pass  values:drag. tried [[0,0],[0.04,0],[0,-0.93],[0,0.94],[-2,0],[null,0]]. They are not all numbers, so zero, a negative and a fraction are not asked for
+pass  guard:flame. 2947 enabled and refused cases agree with the implementation, every refusal the state back as it was, exhaustive
+pass  post:flame. 696 transitions checked, exhaustive
+pass  pinned:flame. plate pinned. Each was asked against up to 8 other values, a sample and not a proof, and the model holds more values of plate than the 8 it was asked with
+pass  guard:incubate. 2947 enabled and refused cases agree with the implementation, every refusal the state back as it was, exhaustive
+pass  post:incubate. 1473 transitions checked, exhaustive
+pass  pinned:incubate. the step changes no field
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, exhaustive
+pass  coverage. every step was possible somewhere, 3 of 3
+pass  live:a-streaked-plate-grows. holds from 1473 states under strong fairness, exhaustive

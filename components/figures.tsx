@@ -91,7 +91,7 @@ export function DilutionSeries({ className }: Props) {
   return (
     <Figure
       className={className}
-      caption="A dilution series. Each plate gets a tenth of the one before it. Only the second is worth counting: below about 30 colonies chance decides too much, and above about 300 they run together."
+      caption="A dilution series. Each plate gets a tenth of the one before it. Only the second is worth counting. Below about 30 colonies, chance decides too much. Above about 300, they run together."
     >
       <ul className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4 lg:gap-x-10">
         {plates.map(({ dilution, colonies, count }, plate) => {

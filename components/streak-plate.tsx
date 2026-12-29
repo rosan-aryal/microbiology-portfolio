@@ -76,7 +76,7 @@ export function StreakPlate() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const watcher = new ResizeObserver(([entry]) => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 3);
       const size = Math.min(1600, Math.round(entry.contentRect.width * ratio));
       if (size && canvas.width !== size) canvas.width = canvas.height = size;
       paint();
@@ -249,7 +249,7 @@ export function StreakPlate() {
   const keepFocus = () => statusRef.current?.focus({ preventScroll: true });
 
   return (
-    <div ref={frameRef} className="mx-auto w-full scroll-my-3 max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
+    <div ref={frameRef} className="mx-auto w-full scroll-my-3 sideways:grid sideways:max-w-none sideways:grid-cols-[calc(100svh-1.5rem)_minmax(0,1fr)] sideways:items-center sideways:gap-8 max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
       <div className="relative aspect-square rounded-full shadow-[0_1.5rem_3rem_-1rem_rgb(60_20_28/0.45)]">
         {/* The sample is two pictures, so it is there before any script runs. */}
         {/* eslint-disable @next/next/no-img-element */}
@@ -292,7 +292,7 @@ export function StreakPlate() {
         />
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 sideways:mt-0">
         <p
           ref={statusRef}
           role="status"
@@ -373,7 +373,7 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 function describe(plate: Plate | null, busy: boolean) {
   if (!plate) {
-    return "This is a streak plate. Drag a loop of bacteria across the agar and the cells thin out, until single colonies stand apart.";
+    return "This is a streak plate. Drag a loop of bacteria across the agar. The cells thin out until single colonies stand apart.";
   }
   if (plate.phase === "grown") {
     if (!plate.colonies.length) {
@@ -393,7 +393,7 @@ function describe(plate: Plate | null, busy: boolean) {
       ? `${step} The loop is loaded, so this one is crowded.`
       : `${step} The loop was flamed clean. It picks up only what it crosses.`;
   }
-  if (plate.pass === 1) return `${step} Drag back and forth along one edge of the plate, then flame the loop.`;
+  if (plate.pass === 1) return `${step} Drag back and forth along one edge of the plate. Then flame the loop.`;
   if (plate.pass < PASSES) {
     return `${step} The loop is clean. Cross the end of your last streak a few times, then carry on into clear agar.`;
   }

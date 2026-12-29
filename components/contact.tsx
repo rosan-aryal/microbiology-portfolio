@@ -31,7 +31,7 @@ export function ContactSection({
               <li key={link.url}>
                 <a
                   href={link.url}
-                  className="flex min-h-11 items-center underline underline-offset-4 hover:text-agar"
+                  className="flex min-h-11 min-w-11 items-center underline underline-offset-4 hover:text-agar"
                 >
                   {link.label}
                 </a>

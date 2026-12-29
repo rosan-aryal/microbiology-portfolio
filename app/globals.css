@@ -82,6 +82,9 @@
   font-weight: 520;
 }
 
+/* A phone on its side: too short to stack the plate and its buttons. */
+@custom-variant sideways (@media (max-height: 30rem) and (min-width: 40rem) and (max-width: 63.99rem));
+
 @utility shell {
   width: 100%;
   max-width: 96rem;

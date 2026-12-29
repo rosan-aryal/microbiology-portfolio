@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: node verify/streak-check.mjs
+# defect: lib/streak.ts:17 number: 0.93 becomes 1.9300000000000002
+# exit: 1
+# digest: a2c53d5a22ff3cae
+FAIL  no-cell-lost. a planted defect made the check fail at lib/streak.ts:17: number: 0.93 becomes 1.9300000000000002 (exit 1)
+Model streak plate, 300 cells, up to 4 drags. 4947 states, 6812 transitions, deepest path 8.
+BOUNDED. The exploration stopped after following 2000 states that exist only because the code accepted a step the model forbids (MAX_OFF_MODEL). A pass means nothing was found in what was visited, not a proof.
+  assumes the plate starts with 300 cells and gets at most 4 drags, at three places on the agar
+  assumes one seed for the random numbers, so other seeds are covered by tests/streak.test.ts and not here
+  assumes every step that stays possible is eventually taken (strong fairness): the visitor does incubate in the end
+  assumes drag may set plate.seed to anything the invariants allow: the seed only moves the random numbers on
+  assumes drag may set plate to anything the invariants allow: its fields are judged one by one below
+  assumes incubate may set plate.seed to anything the invariants allow: the seed only moves the random numbers on
+  assumes incubate may set plate to anything the invariants allow: its fields are judged one by one below
+pass  inv:no-cell-made-or-lost. 4947 states checked, bounded
+pass  inv:whole-cells. 4947 states checked, bounded
+pass  inv:pass-in-bounds. 4947 states checked, bounded
+pass  inv:colonies-only-when-grown. 4947 states checked, bounded
+FAIL  guard:drag. the model forbids drag([0,0.94]) but the implementation accepted it and changed the state to {"plate":{"phase":"streaking","pass":1,"load":297,"burned":0,"touched":true,"marks":[{"x":0,"y":0.94,"cells":3,"pass":1}],"colonies":[],"seed":1831... (and 554 more). Steps: drag([0,0.94]).
+pass  post:drag. 1665 transitions checked, bounded
+pass  pinned:drag. drags pinned. Each was asked against up to 6 other values, a sample and not a proof
+pass  values:drag. tried [[0,0],[0.04,0],[0,-0.93],[0,0.94],[-2,0],[null,0]]. They are not all numbers, so zero, a negative and a fraction are not asked for
+pass  guard:flame. 4947 enabled and refused cases agree with the implementation, every refusal the state back as it was, bounded
+pass  post:flame. 1684 transitions checked, bounded
+pass  pinned:flame. plate pinned. Each was asked against up to 8 other values, a sample and not a proof, and the model holds more values of plate than the 8 it was asked with
+pass  guard:incubate. 4947 enabled and refused cases agree with the implementation, every refusal the state back as it was, bounded
+pass  post:incubate. 2908 transitions checked, bounded
+pass  pinned:incubate. the step changes no field
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, bounded
+pass  coverage. 3 of 3 steps reached so far. Not decided on a bounded search
+FAIL  live:a-streaked-plate-grows. not decided. The exploration stopped at a bound, so a state that looks stuck may only be unexplored. Raise MAX_STATES and MAX_DEPTH, or shrink the model.

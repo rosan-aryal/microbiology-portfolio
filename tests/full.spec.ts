@@ -25,7 +25,7 @@ test("every filled fact is on the page, and blanks are not", async ({ page }) =>
     "href",
     "https://www.example.org/paper",
   );
-  await expect(page.getByRole("link", { name: "CV (PDF)" })).toHaveAttribute("href", "/cv-test.pdf");
+  await expect(page.getByRole("link", { name: "Read my CV (PDF)" })).toHaveAttribute("href", "/cv-test.pdf");
   await expectLinksToWork(page);
 });
 

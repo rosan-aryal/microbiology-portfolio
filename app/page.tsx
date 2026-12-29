@@ -22,9 +22,9 @@ export default function Home() {
         Skip to content
       </a>
 
-      <header className="shell flex flex-wrap items-center justify-between gap-x-6 pt-3">
+      <header className="shell pt-3">
         <nav aria-label="Sections">
-          <ul className="label -ml-3 flex flex-wrap">
+          <ul className="label -ml-2 flex flex-wrap sm:-ml-3">
             {[
               ["#teaching", "Teaching"],
               ["#lab", "Lab"],
@@ -35,7 +35,7 @@ export default function Home() {
               <li key={href}>
                 <a
                   href={href}
-                  className="flex min-h-11 items-center px-3 underline-offset-4 hover:underline"
+                  className="flex min-h-11 items-center px-2 sm:px-3 underline-offset-4 hover:underline"
                 >
                   {text}
                 </a>
@@ -43,14 +43,6 @@ export default function Home() {
             ))}
           </ul>
         </nav>
-        {filled(cv) && (
-          <a
-            href={cv}
-            className="label flex min-h-11 items-center underline underline-offset-4 hover:text-agar"
-          >
-            CV (PDF)
-          </a>
-        )}
       </header>
 
       <main id="main">
@@ -64,9 +56,14 @@ export default function Home() {
               {name}
             </h1>
             <p className="mt-6 max-w-[34ch] text-lead lg:mt-9">{intro}</p>
-            {hasContact && (
-              <p className="mt-8">
-                <ButtonLink href="#contact">Get in touch</ButtonLink>
+            {(hasContact || filled(cv)) && (
+              <p className="mt-8 flex flex-wrap gap-3">
+                {hasContact && <ButtonLink href="#contact">Get in touch</ButtonLink>}
+                {filled(cv) && (
+                  <ButtonLink kind="line" href={cv}>
+                    Read my CV (PDF)
+                  </ButtonLink>
+                )}
               </p>
             )}
             <Note show={!hasContact} field="email">
