@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { flushSync } from "react-dom";
 import { AGAR, drawPlate, type Loop } from "@/lib/draw-plate";
 import {
   PASSES,
@@ -24,6 +25,10 @@ const CIRCLE_MS = 900;
 const FLAME_MS = 800;
 /** Points of the textbook streak drawn in a millisecond, whatever the screen's frame rate. */
 const PACE = 0.24;
+/** With reduced motion nothing grows, but the buttons still wait out the second half of a double-click. */
+const SETTLE_MS = 600;
+/** A streak this much of the textbook one is long enough to thin the cells. */
+const ENOUGH = 0.6;
 
 export function StreakPlate() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -115,10 +120,13 @@ export function StreakPlate() {
     live.current.last = null;
     live.current.growth = 0;
     live.current.circled = 0;
-    setGrowing(false);
-    setHint("");
     const fresh = newPlate(Math.floor(Math.random() * 2 ** 32));
-    show(fresh);
+    // Drawn at once, so what is measured below has the new buttons in it.
+    flushSync(() => {
+      setGrowing(false);
+      setHint("");
+      show(fresh);
+    });
     // On a phone the button can be pressed with half the plate off the screen.
     // Where the plate and its buttons do not fit together, the plate comes first.
     const frame = frameRef.current;
@@ -191,15 +199,17 @@ export function StreakPlate() {
     live.current.loop = null;
     live.current.growth = live.current.circled = calm() ? 1 : 0;
     show(next);
-    if (calm()) return;
     setGrowing(true);
+    const still = calm();
     const grown = await animate((elapsed) => {
+      if (still) return elapsed < SETTLE_MS;
       live.current.growth = Math.min(1, elapsed / GROW_MS);
       paint();
       return elapsed < GROW_MS;
     });
     if (!grown) return;
     setGrowing(false);
+    if (still) return;
     await animate((elapsed) => {
       live.current.circled = Math.min(1, elapsed / CIRCLE_MS);
       paint();
@@ -271,8 +281,12 @@ export function StreakPlate() {
     if (!before) return;
     const next = points.reduce((now, point) => drag(now, point.x, point.y), before);
     live.current.plate = next;
-    // React only needs to know when a button changes.
-    if (canFlame(next) !== canFlame(before) || canIncubate(next) !== canIncubate(before)) {
+    // React only needs to know when a button or the prompt changes.
+    if (
+      next.touched !== before.touched ||
+      longEnough(next) !== longEnough(before) ||
+      canIncubate(next) !== canIncubate(before)
+    ) {
       setPlate(next);
       setHint("");
     }
@@ -284,7 +298,7 @@ export function StreakPlate() {
   const keepFocus = () => statusRef.current?.focus({ preventScroll: true });
 
   return (
-    <div ref={frameRef} className="mx-auto w-full scroll-my-3 sideways:grid sideways:max-w-none sideways:grid-cols-[calc(100svh-1.5rem)_minmax(0,1fr)] sideways:items-center sideways:gap-6 max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
+    <div ref={frameRef} className="mx-auto w-full scroll-my-3 sideways:grid sideways:max-w-none sideways:grid-cols-[min(100svh-1.5rem,50%)_minmax(0,1fr)] sideways:items-center sideways:gap-5 max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
       <div className="relative aspect-square rounded-full shadow-[0_1.5rem_3rem_-1rem_rgb(60_20_28/0.45)]">
         {/* The sample is two pictures, so it is there before any script runs. */}
         {/* eslint-disable @next/next/no-img-element */}
@@ -327,12 +341,16 @@ export function StreakPlate() {
         />
       </div>
 
-      <div className="mt-6 sideways:mt-0">
+      <div
+        className="mt-6 sideways:mt-0"
+        // A double-click on a button that goes away would select the words beside it.
+        onMouseDown={(event) => event.detail > 1 && event.preventDefault()}
+      >
         <p
           ref={statusRef}
           role="status"
           tabIndex={-1}
-          className="min-h-[4.8em] max-w-[56ch] outline-none sm:min-h-[3.2em] sideways:min-h-0 sideways:text-label"
+          className="min-h-[4.8em] max-w-[56ch] outline-none max-[22.5rem]:min-h-[6.4em] sm:min-h-[3.2em] sideways:min-h-0 sideways:text-label"
         >
           {hint || (growing ? "Incubating. Each cell left on the agar is dividing into a colony." : describe(plate, busy))}
         </p>
@@ -340,7 +358,7 @@ export function StreakPlate() {
           <style>{".needs-script { display: none }"}</style>
           <p className="label mt-2 text-quiet">Streaking the plate yourself needs JavaScript.</p>
         </noscript>
-        <div className="needs-script mt-4 flex min-h-12 flex-wrap gap-3 sideways:mt-3 sideways:gap-2 sideways:[&_button]:min-h-11 sideways:[&_button]:px-3">
+        <div className="needs-script mt-4 flex min-h-12 flex-wrap gap-3 sideways:mt-3 sideways:gap-2 sideways:[&_button]:min-h-11 sideways:[&_button]:px-2.5">
           {/* Nothing to press while it grows: a second click on Incubate would land on a new plate. */}
           {!streaking && !busy && !growing && (
             <>
@@ -406,6 +424,10 @@ export function StreakPlate() {
   );
 }
 
+/** Every mark in a pass is one step of the loop, so marks count length. */
+const longEnough = ({ marks, pass }: Plate) =>
+  marks.filter((mark) => mark.pass === pass).length >= textbookPath(pass).length * ENOUGH;
+
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function describe(plate: Plate | null, busy: boolean) {
@@ -420,7 +442,7 @@ function describe(plate: Plate | null, busy: boolean) {
     const total = plate.colonies.length.toLocaleString("en");
     const count = `${total} ${plate.colonies.length === 1 ? "colony" : "colonies"} grew, and ${alone || "none"} ${alone === 1 ? "stands" : "stand"} alone.`;
     if (!alone) {
-      return `${count} Flame the loop between streaks and cross the last one only a few times, so fewer cells carry over.`;
+      return `${count} Flame the loop between streaks, and cross the last one only a few times.`;
     }
     return alone === 1
       ? `${count} The circled one grew from one cell here: a pure culture.`
@@ -431,6 +453,11 @@ function describe(plate: Plate | null, busy: boolean) {
     return plate.pass === 1
       ? `${step} The loop is loaded, so this one is crowded.`
       : `${step} The loop was flamed clean. It picks up only what it crosses.`;
+  }
+  if (longEnough(plate)) {
+    return plate.pass < PASSES
+      ? `${step} That is long enough. Flame the loop.`
+      : `${step} That is long enough. Incubate the plate.`;
   }
   if (plate.touched) {
     return plate.pass < PASSES

@@ -35,6 +35,8 @@ test("a long, full page fits a small phone and has no accessibility problems", a
   await page.goto("/");
   await expectNoSideScroll(page);
   await expectAccessible(page);
+  const rows = await page.locator("nav li:visible").evaluateAll((items) => new Set(items.map((item) => item.getBoundingClientRect().top)).size);
+  expect(rows).toBe(1);
 });
 
 test("get in touch: write an email or copy the address", async ({ page, context }) => {

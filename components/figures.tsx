@@ -12,7 +12,10 @@ function Figure({ className, caption, children }: Props & { caption: ReactNode; 
   return (
     <figure className={className}>
       {children}
-      <figcaption className="label mt-6 max-w-[46ch]">{caption}</figcaption>
+      <figcaption className="label mt-6 max-w-[46ch]">
+        <span className="block">An example drawing, not my own result.</span>
+        {caption}
+      </figcaption>
     </figure>
   );
 }

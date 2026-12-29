@@ -62,12 +62,14 @@ test("by mouse: streak, flame, incubate, and see colonies that stand alone", asy
     await page.mouse.down();
     for (const { x, y } of rest) await page.mouse.move(x, y);
     await page.mouse.up();
+    await expect(status(page)).toContainText("That is long enough.");
     if (pass < 4) await button(page, "Flame the loop").click();
   }
   await expect(button(page, "Flame the loop")).toHaveCount(0);
   // The count is the reward, so it waits for the colonies. A second click does no harm.
   await button(page, "Incubate").dblclick();
   await expect(status(page)).toHaveText(/^Incubating\./);
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("");
   await expectWhatWasDrawn(page);
   await button(page, "Streak another plate").click();
   await expect(status(page)).toContainText("Streak 1 of 4");
@@ -135,6 +137,53 @@ test("by keyboard alone, with reduced motion", async ({ page }) => {
   await press("Incubate");
   await expectGoodPlate(page);
 });
+
+test("with reduced motion, a double-click on Incubate keeps the result", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await button(page, "Streak it yourself").click();
+  for (let pass = 1; pass <= 4; pass++) {
+    await button(page, "Do this streak for me").click();
+    if (pass < 4) await button(page, "Flame the loop").click();
+  }
+  // Now Incubate sits where "Streak another plate" is about to appear.
+  await button(page, "Incubate").dblclick();
+  await button(page, "Streak another plate").waitFor();
+  await expect(plate(page)).toHaveAttribute("data-phase", "grown");
+  await expect(status(page)).toContainText("colonies grew");
+});
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [480, 320],
+  [568, 320],
+  [844, 390],
+]) {
+  test(`the plate and every button share the screen, at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const allInView = async (...names: string[]) => {
+      await expect(plate(page)).toBeInViewport({ ratio: 0.99 });
+      for (const name of names) await expect(button(page, name)).toBeInViewport({ ratio: 0.99 });
+    };
+    await button(page, "Streak it yourself").click();
+    for (let pass = 1; pass <= 4; pass++) {
+      await allInView("Incubate", "Do this streak for me", "Stop", ...(pass < 4 ? ["Flame the loop"] : []));
+      if (pass === 4) break;
+      await button(page, "Do this streak for me").click();
+      await button(page, "Flame the loop").click();
+    }
+    // One crowded streak: the longest answer, and the one that sends people to the demo.
+    await button(page, "Stop").click();
+    await button(page, "Streak it yourself").click();
+    await button(page, "Do this streak for me").click();
+    await button(page, "Incubate").click();
+    await button(page, "Show me how").waitFor();
+    await allInView("Streak another plate", "Show me how");
+  });
+}
 
 test("show me how runs to the end by itself", async ({ page }) => {
   await page.goto("/");

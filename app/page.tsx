@@ -24,7 +24,7 @@ export default function Home() {
 
       <header className="shell pt-3">
         <nav aria-label="Sections">
-          <ul className="label -ml-2 flex flex-wrap sm:-ml-3">
+          <ul className="label -mx-2 flex flex-wrap sm:-ml-3">
             {[
               ["#teaching", "Teaching"],
               ["#lab", "Lab"],
@@ -37,7 +37,7 @@ export default function Home() {
               <li key={href} className={href === cv ? "max-sm:hidden" : undefined}>
                 <a
                   href={href}
-                  className="flex min-h-11 min-w-11 items-center justify-center px-2 underline-offset-4 hover:underline sm:px-3"
+                  className="flex min-h-11 min-w-11 items-center justify-center px-2 underline-offset-4 hover:underline max-[22.5rem]:px-1.5 max-[22.5rem]:text-sm sm:px-3"
                 >
                   {text}
                 </a>
