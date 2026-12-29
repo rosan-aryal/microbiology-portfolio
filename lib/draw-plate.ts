@@ -143,14 +143,26 @@ function once(key: string, size: number, paint: (ctx: CanvasRenderingContext2D) 
   return made;
 }
 
-function canvas(size: number) {
+export function canvas(size: number) {
   const made = document.createElement("canvas");
   made.width = made.height = size;
   return made;
 }
 
-function emptyDish(size: number) {
-  return once("dish", size, (ctx) => {
+/** The colours of the agar, from the lit centre to the wall. */
+export type Agar = { glow: string; body: string; low: string; edge: string; wall: string; light: string };
+
+const BLOOD: Agar = {
+  glow: "#a8222d",
+  body: "#8c1822",
+  low: "#6d101a",
+  edge: "#4e0a12",
+  wall: "#3c070d",
+  light: "rgba(255, 190, 175, 0.4)",
+};
+
+export function emptyDish(size: number, colours = BLOOD) {
+  return once(`dish ${colours.body}`, size, (ctx) => {
     const half = size / 2;
     ctx.translate(half, half);
     ctx.scale(half, half);
@@ -172,18 +184,18 @@ function emptyDish(size: number) {
     inner.addColorStop(0, "#8f7d82");
     inner.addColorStop(1, "#f3f6f7");
     disc(0.965, inner);
-    disc(0.948, "#3c070d");
+    disc(0.948, colours.wall);
 
     const agar = ctx.createRadialGradient(-0.18, -0.22, 0.05, 0, 0, 0.94);
-    agar.addColorStop(0, "#a8222d");
-    agar.addColorStop(0.55, "#8c1822");
-    agar.addColorStop(0.9, "#6d101a");
-    agar.addColorStop(1, "#4e0a12");
+    agar.addColorStop(0, colours.glow);
+    agar.addColorStop(0.55, colours.body);
+    agar.addColorStop(0.9, colours.low);
+    agar.addColorStop(1, colours.edge);
     disc(0.94, agar);
 
     // The agar climbs the glass a little and catches the light there.
     ctx.lineWidth = 0.008;
-    ctx.strokeStyle = "rgba(255, 190, 175, 0.4)";
+    ctx.strokeStyle = colours.light;
     ctx.beginPath();
     ctx.arc(0, 0, 0.93, 2.4, 5.2);
     ctx.stroke();
@@ -191,7 +203,7 @@ function emptyDish(size: number) {
 }
 
 /** Cold window light on the lid. */
-function glare(size: number) {
+export function glare(size: number) {
   return once("glare", size, (ctx) => {
     const half = size / 2;
     ctx.translate(half, half);
@@ -224,8 +236,8 @@ function haloSprite() {
   });
 }
 
-function colonySprite() {
-  return once("colony", 128, (ctx) => {
+export function colonySprite(shadow = "rgba(60, 5, 12, 0.35)") {
+  return once(`colony ${shadow}`, 128, (ctx) => {
     ctx.translate(64, 64);
     const disc = (x: number, y: number, radius: number, fill: string | CanvasGradient) => {
       ctx.fillStyle = fill;
@@ -233,7 +245,7 @@ function colonySprite() {
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
     };
-    disc(4, 6, 52, "rgba(60, 5, 12, 0.35)");
+    disc(4, 6, 52, shadow);
     const dome = ctx.createRadialGradient(-16, -18, 4, 0, 0, 52);
     dome.addColorStop(0, "#fffaf0");
     dome.addColorStop(0.45, "#f3e4bd");

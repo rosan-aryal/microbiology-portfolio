@@ -36,3 +36,5 @@ ts	id	event	commit	hash	note	result
 2026-12-29T01:10:03Z	waived-app-share-png-route-tsx	waive	a031188		draws the share picture, no rules; its size and type are covered by tests/site.spec.ts	waived
 2026-12-29T01:10:05Z	waived-scripts-serve-mts	waive	a031188		local preview and test helpers; every browser test runs through them	waived
 2026-12-29T01:10:05Z	waived-scripts-build-for-tests-mts	waive	a031188		local preview and test helpers; every browser test runs through them	waived
+2026-12-29T01:16:38Z	waived-lib-draw-figures-ts	waive	dca1ac3		still pictures and their captions; looked at by eye, and each count is placed without overlap so it can be counted	waived
+2026-12-29T01:16:38Z	waived-content-dilutions-ts	waive	dca1ac3		still pictures and their captions; looked at by eye, and each count is placed without overlap so it can be counted	waived

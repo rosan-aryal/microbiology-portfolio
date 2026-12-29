@@ -22,3 +22,5 @@ textbook-thins	postcondition	A clean loop picks up only from earlier streaks it 
 waived-app-share-png-route-tsx	waived	draws the share picture, no rules; its size and type are covered by tests/site.spec.ts	app/share.png/route.tsx	44e2cc43ddaa2dfb				waived	2026-12-29T01:10:03Z	a031188	
 waived-scripts-serve-mts	waived	local preview and test helpers; every browser test runs through them	scripts/serve.mts	48dda892bbc944c2				waived	2026-12-29T01:10:05Z	a031188	
 waived-scripts-build-for-tests-mts	waived	local preview and test helpers; every browser test runs through them	scripts/build-for-tests.mts	507fa92bda8e1640				waived	2026-12-29T01:10:05Z	a031188	
+waived-lib-draw-figures-ts	waived	still pictures and their captions; looked at by eye, and each count is placed without overlap so it can be counted	lib/draw-figures.ts	672be0100ef6fb5e				waived	2026-12-29T01:16:38Z	dca1ac3	
+waived-content-dilutions-ts	waived	still pictures and their captions; looked at by eye, and each count is placed without overlap so it can be counted	content/dilutions.ts	ac198c6b42bacde4				waived	2026-12-29T01:16:38Z	dca1ac3	
