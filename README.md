@@ -35,7 +35,7 @@ Everything about you is in one file: `content/profile.ts`. Write between the quo
 4. **Add your research.** One block for each project, with what you asked, how you did it and what you found.
 5. **Add your CV.** Put the file in the `public` folder as `cv.pdf`, then write `cv: "/cv.pdf"`.
 
-Anything you leave as `""` or `[]` stays off the site. To list what is still blank, or find a mistake in an email or a link:
+Anything you leave as `""` or `[]` stays off the site. To list what is still blank, or find a mistake in an email, a link or the CV, with the line to edit:
 
 ```
 npm run content:check

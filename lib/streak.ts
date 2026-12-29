@@ -79,7 +79,10 @@ export function drag(plate: Plate, x: number, y: number): Plate {
   });
 
   const shed = share(load, SHED, random);
-  marks.push({ x, y, cells: shed, pass: plate.pass });
+  // An empty mark beside another of this streak says nothing new, so scribbling in one spot adds none.
+  const beside = (mark: Mark) =>
+    mark.pass === plate.pass && Math.hypot(mark.x - x, mark.y - y) < STEP / 2;
+  if (shed > 0 || !marks.some(beside)) marks.push({ x, y, cells: shed, pass: plate.pass });
 
   return { ...plate, load: load - shed, touched: true, marks, seed: random.seed() };
 }
@@ -137,30 +140,36 @@ function grow(spots: { x: number; y: number }[], next: () => number): Colony[] {
   const square = (n: number) => Math.floor(n / REACH);
   spots.forEach((spot, i) => {
     const key = `${square(spot.x)},${square(spot.y)}`;
-    squares.set(key, [...(squares.get(key) ?? []), i]);
+    const here = squares.get(key);
+    if (here) here.push(i);
+    else squares.set(key, [i]);
   });
-  const neighbours = spots.map((spot, i) => {
-    const found: { index: number; distance: number }[] = [];
+  /** True when `test` holds for every neighbour. Keeps no list: a dense streak has millions of pairs. */
+  const everyNear = (i: number, test: (j: number, distance: number) => boolean) => {
+    const { x, y } = spots[i];
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
-        for (const j of squares.get(`${square(spot.x) + dx},${square(spot.y) + dy}`) ?? []) {
-          const distance = Math.hypot(spots[j].x - spot.x, spots[j].y - spot.y);
-          if (j !== i && distance < REACH) found.push({ index: j, distance });
+        for (const j of squares.get(`${square(x) + dx},${square(y) + dy}`) ?? []) {
+          if (j === i) continue;
+          const squared = (spots[j].x - x) ** 2 + (spots[j].y - y) ** 2;
+          if (squared < REACH ** 2 && !test(j, Math.sqrt(squared))) return false;
         }
       }
     }
-    return found;
+    return true;
+  };
+  const sizes = spots.map((_, i) => {
+    let crowd = 0;
+    everyNear(i, (_, distance) => {
+      if (distance < CROWD) crowd++;
+      return true;
+    });
+    return (BIGGEST - next() * 0.007) / (1 + crowd * 0.16) ** 0.62;
   });
-  const sizes = neighbours.map(
-    (near) => {
-      const crowd = near.filter(({ distance }) => distance < CROWD).length;
-      return (BIGGEST - next() * 0.007) / (1 + crowd * 0.16) ** 0.62;
-    },
-  );
   return spots.map((spot, i) => ({
     ...spot,
     r: sizes[i],
-    alone: neighbours[i].every((near) => near.distance > sizes[i] + sizes[near.index] + GAP),
+    alone: everyNear(i, (j, distance) => distance > sizes[i] + sizes[j] + GAP),
   }));
 }
 
@@ -213,6 +222,51 @@ const PATTERN = [
   { turn: 0.1, strokes: 7, depth: 0.76, inward: 0.054, back: 0.3, ahead: 0.94, crossing: 5 },
   { turn: 1.45, strokes: 8, depth: 0.76, inward: 0.12, back: 0.3, ahead: 0.4, crossing: 4 },
 ];
+
+/** False while a later streak has crossed nothing, so nothing will grow in it. */
+export const hasPickedUp = (plate: Plate) =>
+  plate.pass === 1 ||
+  plate.load > 0 ||
+  plate.marks.some((mark) => mark.pass === plate.pass && mark.cells > 0);
+
+/** Ways to turn the textbook streak, nearest first. */
+const TURNS = Array.from({ length: 24 }, (_, i) => (Math.ceil(i / 2) * (i % 2 ? 1 : -1) * Math.PI) / 12);
+
+/**
+ * The textbook streak for this pass, turned or mirrored to fit what is already on
+ * the plate: it crosses the last streak and keeps clear of the ones before. After
+ * textbook streaks that is the textbook streak itself. Null when no cells are in reach.
+ */
+export function pathFor(plate: Plate): { x: number; y: number }[] | null {
+  const book = textbookPath(plate.pass);
+  if (plate.pass === 1) return book;
+  const earlier = plate.marks.filter((mark) => mark.cells > 0 && mark.pass < plate.pass);
+  const total = earlier.reduce((sum, mark) => sum + (mark.pass === plate.pass - 1 ? mark.cells : 0), 0);
+
+  let best: { path: typeof book; score: number } | null = null;
+  for (const flip of [1, -1]) {
+    for (const turn of TURNS) {
+      const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+      const path = book.map(({ x, y }) => ({ x: x * flip * cos - y * sin, y: x * flip * sin + y * cos }));
+      let last = 0;
+      let older = 0;
+      for (const mark of earlier) {
+        // Every third point is enough: they are closer together than twice the loop's reach.
+        let hit = false;
+        for (let i = 0; i < path.length && !hit; i += 3) {
+          hit = (path[i].x - mark.x) ** 2 + (path[i].y - mark.y) ** 2 <= TOUCH ** 2;
+        }
+        if (hit && mark.pass === plate.pass - 1) last += mark.cells;
+        else if (hit) older += mark.cells;
+      }
+      // A textbook streak crosses about a quarter of the cells in the last one.
+      if (turn === 0 && flip === 1 && !older && last > total * 0.1) return book;
+      const score = older * 3 + Math.abs(last - total / 4);
+      if (last > 0 && (!best || score < best.score)) best = { path, score };
+    }
+  }
+  return best && best.path;
+}
 
 /** The whole job done by the book. Same seed, same plate. */
 export function textbookPlate(seed: number): Plate {

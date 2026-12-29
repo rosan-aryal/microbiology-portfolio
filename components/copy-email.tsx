@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { Button } from "./button";
+import { useReady } from "./use-ready";
 
 export function CopyEmail({ email }: { email: string }) {
   const [said, setSaid] = useState("");
+  const ready = useReady();
 
   async function copy() {
     try {
@@ -20,11 +22,9 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <>
-      <span className="needs-script contents">
-        <Button kind="line" onClick={copy}>
-          Copy the address
-        </Button>
-      </span>
+      <Button kind="line" onClick={copy} className={ready ? "" : "invisible"}>
+        Copy the address
+      </Button>
       <p role="status" className="label self-center">
         {said}
       </p>

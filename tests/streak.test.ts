@@ -7,8 +7,10 @@ import {
   countAlone,
   drag,
   flame,
+  hasPickedUp,
   incubate,
   newPlate,
+  pathFor,
   stepsBetween,
   textbookPath,
   textbookPlate,
@@ -115,5 +117,68 @@ test("the still pictures show the plate these rules make", () => {
     plate.marks.map((mark) => mark.cells),
     plate.colonies.map(({ x, y, r, alone }) => [short(x), short(y), short(r), alone]),
   ]);
-  assert.equal(createHash("sha256").update(seen).digest("hex").slice(0, 16), "2f5e921bc87b68ea");
+  assert.equal(createHash("sha256").update(seen).digest("hex").slice(0, 16), "4bbe45f6775c6dff");
+});
+
+/** What a hand might draw first, from side to side at some angle, by no book. */
+const zigzag = (strokes: number, half: number, from: number, inward: number, turn: number) => {
+  let plate = newPlate(7);
+  let last: { x: number; y: number } | null = null;
+  for (let i = 0; i < strokes; i++) {
+    for (const along of i % 2 ? [half, -half] : [-half, half]) {
+      const across = from - i * inward;
+      const corner = {
+        x: along * Math.cos(turn) - across * Math.sin(turn),
+        y: along * Math.sin(turn) + across * Math.cos(turn),
+      };
+      const steps: { x: number; y: number }[] = last ? stepsBetween(last, corner) : [corner];
+      for (const { x, y } of steps) plate = drag(plate, x, y);
+      last = steps.at(-1) ?? last;
+    }
+  }
+  return plate;
+};
+
+test("help after a hand-drawn first streak crosses it and ends in colonies that stand alone", () => {
+  for (const [strokes, half] of [[8, 0.45], [6, 0.5], [12, 0.4]]) {
+    for (let turn = 0; turn < 6; turn++) {
+      let plate = zigzag(strokes, half, 0.78, 0.05, turn);
+      for (let pass = 2; pass <= 4; pass++) {
+        plate = flame(plate);
+        const before = inPass(plate, 1);
+        for (const { x, y } of pathFor(plate)!) plate = drag(plate, x, y);
+        assert.ok(hasPickedUp(plate), `${strokes} strokes, turn ${turn}, streak ${pass} crossed nothing`);
+        if (pass > 2) assert.ok(before - inPass(plate, 1) < before * 0.1, "it went back through the first streak");
+      }
+      assert.ok(countAlone(incubate(plate)) > 0);
+    }
+  }
+});
+
+test("after textbook streaks the help is the textbook, and with nothing in reach there is none", () => {
+  for (const seed of seeds.slice(0, 8)) {
+    let plate = newPlate(seed);
+    for (let pass = 1; pass <= 4; pass++) {
+      assert.deepEqual(pathFor(plate), textbookPath(pass));
+      for (const { x, y } of textbookPath(pass)) plate = drag(plate, x, y);
+      plate = flame(plate);
+    }
+  }
+  assert.equal(pathFor(flame(drag(newPlate(1, 1), 0, 0))), null);
+});
+
+test("a later streak that crosses nothing has picked up nothing", () => {
+  const clean = flame(zigzag(8, 0.45, 0.78, 0.05, 0));
+  assert.equal(hasPickedUp(drag(clean, 0, -0.7)), false);
+  assert.equal(hasPickedUp(drag(clean, 0, 0.7)), true);
+});
+
+test("scribbling in one place stays small and quick to grow", () => {
+  let plate = newPlate(3);
+  for (let i = 0; i < 12_000; i++) plate = drag(plate, (i % 5) * 0.012, 0);
+  assert.ok(plate.marks.length <= START_CELLS + 5, `${plate.marks.length} marks`);
+  assert.equal(plate.load + cellsOnAgar(plate), START_CELLS);
+  const memory = process.memoryUsage().heapUsed;
+  incubate(plate);
+  assert.ok(process.memoryUsage().heapUsed - memory < 60e6, "growing it keeps a list of every pair");
 });

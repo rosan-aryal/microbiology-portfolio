@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../content/profile";
-import { missingFacts } from "../lib/profile";
+import { hasContact } from "../lib/profile";
 import { expectAccessible, expectLinksToWork, expectNoSideScroll } from "./helpers";
 
-const known = !missingFacts(profile).some((item) => item.field === "email");
+const contact = hasContact(profile);
 
 for (const [width, height] of [
   [390, 844],
@@ -38,8 +38,9 @@ test("blanks in the profile never reach the page", async ({ page }) => {
   await expect(page.locator("body")).not.toContainText(
     /only you see this|content\/profile|coming soon|lorem|placeholder|undefined|\bnull\b|todo/i,
   );
-  // With no email or links there is no contact section and nothing that points to one.
-  if (!known) await expect(page.locator('#contact, a[href="#contact"], a[href^="mailto:"]')).toHaveCount(0);
+  // tests/page.test.ts goes through every mix of email and links.
+  await expect(page.locator("#contact")).toHaveCount(contact ? 1 : 0);
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(profile.email ? 1 : 0);
 });
 
 test("no accessibility problems", async ({ page }) => {
@@ -58,6 +59,23 @@ test("the smallest phone, and text at twice the size", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await expectNoSideScroll(page);
 });
+
+for (const [width, height] of [
+  [1024, 480],
+  [1280, 540],
+  [1280, 800],
+]) {
+  test(`at twice the text size the name comes first and the plate is usable, at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.addStyleTag({ content: "html { font-size: 200% !important }" });
+    await expectNoSideScroll(page);
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+    const wide = async (selector: string) => (await page.locator(selector).first().boundingBox())!.width;
+    expect(await wide("canvas")).toBeGreaterThan(300);
+    expect(await wide('[role="status"]')).toBeGreaterThan(300);
+  });
+}
 
 test("with scripts off, the words, links and picture are all there", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });

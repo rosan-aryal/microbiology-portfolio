@@ -1,15 +1,16 @@
-import { filled, hasDetail, type Project, type Role } from "@/lib/profile";
+import { filled, hasDetail, isWebAddress, type Project, type Role } from "@/lib/profile";
 import { Note } from "./note";
 
 export function RoleList({ roles, field }: { roles: Role[]; field: string }) {
-  const shown = roles.filter(hasDetail);
+  const entries = roles.map((role, i) => ({ role, at: `${field}[${i}]` }));
+  const shown = entries.filter(({ role }) => hasDetail(role));
   return (
     <>
       {shown.length > 0 && (
         <ul className="mt-12 max-w-4xl">
-          {shown.map((role, i) => (
+          {shown.map(({ role, at }) => (
             <li
-              key={i}
+              key={at}
               className="grid gap-x-10 gap-y-3 border-t border-rule py-7 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
             >
               <Where dates={role.dates} place={role.place} />
@@ -22,26 +23,32 @@ export function RoleList({ roles, field }: { roles: Role[]; field: string }) {
                     ))}
                   </ul>
                 )}
+                <Note of={at} />
               </div>
             </li>
           ))}
         </ul>
       )}
-      <Note show={!shown.length} field={field}>
-        Add where, when and what you did.
-      </Note>
+      {!roles.length && <Note of={field} />}
+      {entries
+        .filter(({ role }) => !hasDetail(role))
+        .map(({ at }) => (
+          <Note key={at} of={at} hidden />
+        ))}
     </>
   );
 }
 
 export function ProjectList({ projects }: { projects: Project[] }) {
-  const shown = projects.filter((project) => filled(project.title) || hasDetail(project));
+  const entries = projects.map((project, i) => ({ project, at: `research.projects[${i}]` }));
+  const isShown = (project: Project) => filled(project.title) || hasDetail(project);
+  const shown = entries.filter(({ project }) => isShown(project));
   return (
     <>
       {shown.length > 0 && (
         <ul className="mt-12">
-          {shown.map((project, i) => (
-            <li key={i} className="border-t border-blush/50 py-8">
+          {shown.map(({ project, at }) => (
+            <li key={at} className="border-t border-blush/50 py-8">
               {filled(project.title) && (
                 <h3 className="max-w-[32ch] font-sans text-title font-semibold">{project.title}</h3>
               )}
@@ -62,7 +69,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
                     </div>
                   ))}
               </dl>
-              {filled(project.link) && (
+              {isWebAddress(project.link) && (
                 <a
                   href={project.link}
                   className="label mt-4 inline-flex min-h-11 items-center underline underline-offset-4 hover:text-glass"
@@ -70,13 +77,17 @@ export function ProjectList({ projects }: { projects: Project[] }) {
                   Read it at {new URL(project.link).hostname.replace(/^www\./, "")}
                 </a>
               )}
+              <Note of={at} />
             </li>
           ))}
         </ul>
       )}
-      <Note show={!shown.length} field="research.projects">
-        Add your project: what you asked, how, and what you found.
-      </Note>
+      {!projects.length && <Note of="research.projects" />}
+      {entries
+        .filter(({ project }) => !isShown(project))
+        .map(({ at }) => (
+          <Note key={at} of={at} />
+        ))}
     </>
   );
 }

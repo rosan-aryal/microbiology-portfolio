@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "./fixtures/full";
-import { FULL, expectAccessible, expectLinksToWork, expectNoSideScroll } from "./helpers";
+import { FULL, expectAccessible, expectLinksToWork, expectNoSideScroll, expectVisibleFocus } from "./helpers";
 
 test.use({ baseURL: FULL });
 
@@ -27,6 +27,13 @@ test("every filled fact is on the page, and blanks are not", async ({ page }) =>
   );
   await expect(page.getByRole("link", { name: "Read my CV (PDF)" })).toHaveAttribute("href", "/cv-test.pdf");
   await expectLinksToWork(page);
+  const cv = await page.request.get("/cv-test.pdf");
+  expect(cv.headers()["content-type"]).toBe("application/pdf");
+});
+
+test("the focus outline is easy to see on every link and button", async ({ page }) => {
+  await page.goto("/");
+  await expectVisibleFocus(page, 30);
 });
 
 test("a long, full page fits a small phone and has no accessibility problems", async ({ page }) => {
@@ -72,4 +79,11 @@ test("with scripts off, there is an address to write to and no button that does 
   await expect(page.locator('#contact a[href^="mailto:"]').first()).toBeVisible();
   await expect(page.getByRole("button")).toHaveCount(0);
   await context.close();
+});
+
+test("when the script never arrives, no button is there to do nothing", async ({ page }) => {
+  await page.route("**/*.js", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator('#contact a[href^="mailto:"]').first()).toBeVisible();
+  await expect(page.getByRole("button")).toHaveCount(0);
 });

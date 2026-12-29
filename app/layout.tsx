@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { profile } from "@/content/profile";
-import { filled } from "@/lib/profile";
+import { isWebAddress } from "@/lib/profile";
 import "./globals.css";
 
 const archivo = localFont({
@@ -49,7 +49,7 @@ const picture = {
 };
 
 // Render tells the build which address it will be served from.
-const address = filled(profile.siteUrl) ? profile.siteUrl : process.env.RENDER_EXTERNAL_URL;
+const address = isWebAddress(profile.siteUrl) ? profile.siteUrl : process.env.RENDER_EXTERNAL_URL;
 
 export const metadata: Metadata = {
   metadataBase: address ? new URL(address) : undefined,

@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: node --test tests/profile.test.ts
+# defect: scripts/line-of.mts:12 condition: ts.isVariableDeclaration(child) && child.name.getText() === "profile" becomes true
+# exit: 1
+# digest: b881e7a39673feb5
+FAIL  edit-line. a planted defect made the check fail at scripts/line-of.mts:12: condition: ts.isVariableDeclaration(child) && child.name.getText() === "profile" becomes true (exit 1)
+✔ a complete profile has nothing missing and nothing wrong (9.1567ms)
+✔ blanking any one fact names exactly that fact (4.1888ms)
+✔ an entry with only a title has no detail (0.401ms)
+✔ emails and links that would not work are refused (2.0788ms)
+✔ the profile that ships is valid and claims nothing it was not told (0.4844ms)
+✔ content:check lists blanks, passes a full file and stops a broken one (3284.2314ms)
+✖ content:check gives the line to edit (17.0713ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3822.181
+
+✖ failing tests:
+
+test at tests\profile.test.ts:114:1
+✖ content:check gives the line to edit (17.0713ms)
+  AssertionError [ERR_ASSERTION]: email
+      at TestContext.<anonymous> (file://<project>/tests/profile.test.ts:119:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

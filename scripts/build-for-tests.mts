@@ -17,4 +17,6 @@ for (const [folder, profile] of [
   if (status) process.exit(status);
   rmSync(folder, { recursive: true, force: true });
   cpSync("out", folder, { recursive: true });
+  // The made-up person has a CV. It never goes into the site that ships.
+  if (profile) cpSync("tests/fixtures/public", folder, { recursive: true });
 }

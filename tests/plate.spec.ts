@@ -116,6 +116,64 @@ test("by touch: the page scrolls until the visitor chooses to streak", async ({ 
   await context.close();
 });
 
+test("a second finger that lifts does not cut the streak short", async ({ browser }) => {
+  const grown = async (extra: boolean) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await sameCells(context);
+    const page = await context.newPage();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await button(page, "Streak it yourself").tap();
+    const box = (await plate(page).boundingBox())!;
+    const at = (x: number, y: number, id: number) => ({ x: box.x + box.width * x, y: box.y + box.height * y, id });
+    const finger = await context.newCDPSession(page);
+    const send = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: object[]) =>
+      finger.send("Input.dispatchTouchEvent", { type, touchPoints } as never);
+    await send("touchStart", [at(0.2, 0.4, 1)]);
+    await send("touchMove", [at(0.45, 0.4, 1)]);
+    if (extra) {
+      await send("touchStart", [at(0.45, 0.4, 1), at(0.5, 0.7, 2)]);
+      // The point named here is the one that lifts.
+      await send("touchEnd", [at(0.5, 0.7, 2)]);
+    }
+    await send("touchMove", [at(0.8, 0.4, 1)]);
+    await send("touchEnd", []);
+    await page.waitForTimeout(500);
+    await button(page, "Incubate").click();
+    await expect(plate(page)).toHaveAttribute("data-phase", "grown");
+    const text = await status(page).innerText();
+    await context.close();
+    return text;
+  };
+  const alone = await grown(false);
+  expect(alone).toMatch(/^\d+ colonies grew/);
+  expect(await grown(true)).toBe(alone);
+});
+
+test("help follows a hand-drawn streak, and a streak that crosses nothing says so", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await button(page, "Streak it yourself").click();
+  await expect(plate(page)).toBeInViewport({ ratio: 0.99 });
+  const box = (await plate(page).boundingBox())!;
+  const zigzag = async (from: number, to: number) => {
+    const at = (x: number, y: number) => [box.x + box.width * x, box.y + box.height * y] as const;
+    await page.mouse.move(...at(0.3, from));
+    await page.mouse.down();
+    for (let i = 0; i <= 8; i++) {
+      const y = from + ((to - from) * i) / 8;
+      for (const x of i % 2 ? [0.7, 0.3] : [0.3, 0.7]) await page.mouse.move(...at(x, y));
+    }
+    await page.mouse.up();
+  };
+  await zigzag(0.88, 0.7);
+  await button(page, "Flame the loop").click();
+  await zigzag(0.15, 0.3);
+  await expect(status(page)).toHaveText("Streak 2 of 4. The loop has picked up no cells, so nothing will grow here. Cross your last streak.");
+  await button(page, "Do this streak for me").click();
+  await expect(status(page)).toHaveText("Streak 2 of 4. That is long enough. Flame the loop.");
+});
+
 test("by keyboard alone, with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

@@ -23,6 +23,9 @@ const step = (run, drags) => (s, param) => {
 };
 const earlier = (plate) => plate.marks.filter((mark) => mark.pass < plate.pass);
 
+/** The mark this drag left, if it left one. */
+const left = (a, b) => b.plate.marks[a.plate.marks.length];
+
 const model = {
   name: `streak plate, ${CELLS} cells, up to ${DRAGS} drags`,
   assumptions: [
@@ -44,23 +47,28 @@ const model = {
       free: { 'plate.seed': 'the seed only moves the random numbers on', plate: 'its fields are judged one by one below' },
       post: [
         (a, b) => b.drags === a.drags + 1 || 'a drag counts once',
-        (a, b) => b.plate.marks.length === a.plate.marks.length + 1 || 'a drag leaves exactly one mark',
         (a, b, [x, y]) => {
+          if (b.plate.marks.length === a.plate.marks.length + 1) return true;
+          const beside = a.plate.marks.some((m) => m.pass === a.plate.pass && Math.hypot(m.x - x, m.y - y) < 0.0125);
+          return (b.plate.marks.length === a.plate.marks.length && beside) || 'a drag leaves one mark, or none when an empty loop is back where it was';
+        },
+        (a, b, [x, y]) => {
+          if (!left(a, b)) return true;
           const mark = b.plate.marks.at(-1);
           return (mark.x === x && mark.y === y && mark.pass === a.plate.pass) || 'the mark is where the loop is, in this pass';
         },
         (a, b) =>
-          b.plate.marks.slice(0, -1).every((mark, i) => {
+          b.plate.marks.slice(0, a.plate.marks.length).every((mark, i) => {
             const was = a.plate.marks[i];
             const own = was.pass === a.plate.pass;
             return mark.x === was.x && mark.y === was.y && mark.pass === was.pass && (own ? mark.cells === was.cells : mark.cells <= was.cells);
           }) || 'a drag only takes cells from earlier passes and moves no mark',
         (a, b, [x, y]) =>
-          b.plate.marks.slice(0, -1).every((mark, i) => mark.cells === a.plate.marks[i].cells || Math.hypot(mark.x - x, mark.y - y) <= 0.06) ||
+          b.plate.marks.slice(0, a.plate.marks.length).every((mark, i) => mark.cells === a.plate.marks[i].cells || Math.hypot(mark.x - x, mark.y - y) <= 0.06) ||
           'the loop picks up only what it touches',
         (a, b) => {
           const picked = cellsOnAgar({ marks: earlier(a.plate) }) - cellsOnAgar({ marks: earlier(b.plate) });
-          return b.plate.load === a.plate.load + picked - b.plate.marks.at(-1).cells || 'the loop gains what it picked up and loses what it shed';
+          return b.plate.load === a.plate.load + picked - (left(a, b)?.cells ?? 0) || 'the loop gains what it picked up and loses what it shed';
         },
         (a, b) => b.plate.touched === true || 'the pass has begun',
         (a, b) => (b.plate.pass === a.plate.pass && b.plate.burned === a.plate.burned && b.plate.phase === 'streaking') || 'a drag burns nothing and turns nothing',

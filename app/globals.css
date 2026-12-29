@@ -46,7 +46,7 @@
     color: var(--color-colony);
   }
   :focus-visible {
-    outline: 3px solid currentColor;
+    outline: 3px solid var(--focus, var(--color-ink));
     outline-offset: 3px;
   }
   a,
@@ -84,6 +84,9 @@
 
 /* A phone on its side: too short to stack the plate and its buttons. */
 @custom-variant sideways (@media (max-height: 30rem) and (min-width: 30rem) and (max-width: 63.99rem));
+
+/* Room for the plate and the words beside it to sit centred. */
+@custom-variant tall (@media (min-height: 40rem));
 
 @utility shell {
   width: 100%;

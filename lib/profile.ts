@@ -49,6 +49,10 @@ export const hasDetail = (item: Role | Project) =>
       key !== "title" && (Array.isArray(value) ? value.some(filled) : filled(value)),
   );
 
+/** An email or at least one public link turns the contact section on. */
+export const hasContact = (profile: Profile) =>
+  filled(profile.email) || profile.links.some((link) => filled(link.url));
+
 /** Facts that are still blank. The site leaves them out until they are here. */
 export function missingFacts(profile: Profile): Finding[] {
   const missing: Finding[] = [];
@@ -61,7 +65,12 @@ export function missingFacts(profile: Profile): Finding[] {
   need("email", profile.email, "The address people should write to. Without it nobody can reach you.");
   need("cv", profile.cv, 'Put the file in the public folder, then write "/cv.pdf".');
   need("siteUrl", profile.siteUrl, "The address of the site, for shared links. Render fills in its own.");
-  need("links", profile.links.map((link) => link.url), "LinkedIn, ORCID, Google Scholar or similar.");
+  if (!profile.links.some((link) => filled(link.label) || filled(link.url))) {
+    need("links", "", "LinkedIn, ORCID, Google Scholar or similar.");
+  }
+  profile.links.forEach((link, i) => {
+    if (filled(link.label)) need(`links[${i}].url`, link.url, `The address of your ${link.label} page.`);
+  });
 
   if (!profile.education.length) need("education", "", "Your degree, school and year.");
   profile.education.forEach((item, i) => {
@@ -92,23 +101,34 @@ export function missingFacts(profile: Profile): Finding[] {
     need(`${at}.finding`, project.finding, "What you found, even if it was nothing.");
     need(`${at}.place`, project.place, "The lab, department or course.");
     need(`${at}.dates`, project.dates, "When you did it.");
+    need(`${at}.link`, project.link, "A paper, poster or thesis, if there is one online.");
   });
   return missing;
 }
 
-/** Things that are filled in but would not work on the page. */
-export function mistakes(profile: Profile): Finding[] {
+/**
+ * Things that would not work on the page. `files` lists what is in the public folder,
+ * such as "/cv.pdf". Without it, the CV is not looked for.
+ */
+export function mistakes(profile: Profile, files?: string[]): Finding[] {
   const wrong: Finding[] = [];
   const { email, cv, siteUrl } = profile;
 
   if (!filled(profile.name)) {
     wrong.push({ field: "name", say: "The page needs a name. Write yours between the quotes." });
   }
-  if (filled(email) && !/^[^\s@:?&]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email)) {
+  for (const section of ["teaching", "lab", "research"] as const) {
+    if (!filled(profile[section].statement)) {
+      wrong.push({ field: `${section}.statement`, say: "This is the heading of the section. Write one short sentence." });
+    }
+  }
+  if (filled(email) && !isEmail(email)) {
     wrong.push({ field: "email", say: `"${email}" is not an email address. Write it like name@example.com.` });
   }
-  if (filled(cv) && !/^\/[^\s/][^\s]*$/.test(cv)) {
-    wrong.push({ field: "cv", say: `"${cv}" should start with / and have no spaces, like /cv.pdf.` });
+  if (filled(cv) && !/^(\/[^\s/?#]+)+\.pdf$/i.test(cv)) {
+    wrong.push({ field: "cv", say: `"${cv}" should be a PDF, start with / and have no spaces, like /cv.pdf.` });
+  } else if (filled(cv) && files && !files.includes(cv)) {
+    wrong.push({ field: "cv", say: `There is no ${cv.slice(1)} in the public folder. Put the file there, with the same capitals.` });
   }
   if (filled(siteUrl) && !isWebAddress(siteUrl)) {
     wrong.push({ field: "siteUrl", say: `"${siteUrl}" is not a web address. Start it with https://` });
@@ -132,11 +152,21 @@ export function mistakes(profile: Profile): Finding[] {
   return wrong;
 }
 
-function isWebAddress(text: string) {
+/** Letters, digits and inner hyphens between dots, and an ending that is not a number. */
+const isHost = (host: string) =>
+  /^([\p{L}\p{N}]([\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+[\p{L}\p{N}-]*\p{L}[\p{L}\p{N}-]*$/u.test(host);
+
+function isEmail(text: string) {
+  const [name, host, ...more] = text.split("@");
+  // Only marks that also work in a mailto link.
+  return !more.length && /^[\p{L}\p{N}_+'-]+(\.[\p{L}\p{N}_+'-]+)*$/u.test(name) && isHost(host ?? "");
+}
+
+export function isWebAddress(text: string) {
   if (/\s/.test(text)) return false;
   try {
     const url = new URL(text);
-    return (url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".");
+    return (url.protocol === "https:" || url.protocol === "http:") && isHost(url.hostname);
   } catch {
     return false;
   }

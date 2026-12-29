@@ -1,14 +1,17 @@
 $ node --test tests/streak.test.ts
 mutate textbook-thins
-files lib/streak.ts (lines 210 to 216)
-planted 24 of 28 possible edits (sampled, seed 1, at most 24).
-killed    23. The check failed on a planted defect.
-survived  1. The check passed with the defect in place.
+files lib/streak.ts (lines 227 to 271)
+planted 24 of 101 possible edits (sampled, seed 1, at most 24).
+killed    20. The check failed on a planted defect.
+survived  4. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     23 of 24 caught of the defects that ran, 95.8%.
+score     20 of 24 caught of the defects that ran, 83.3%.
 
 survivors. Each is a defect the check did not notice.
-  lib/streak.ts:211  number: 0 becomes 1
+  lib/streak.ts:233  arithmetic: / becomes *
+  lib/streak.ts:243  compare: < becomes <=
+  lib/streak.ts:264  number: 3 becomes 4
+  lib/streak.ts:265  compare: < becomes <=
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -18,27 +21,27 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    lib/streak.ts:211  number: 8 becomes 9. exit 1
-  killed    lib/streak.ts:211  number: 0.82 becomes 1.8199999999999998. exit 1
-  killed    lib/streak.ts:211  number: 0.05 becomes 1.05. exit 1
-  killed    lib/streak.ts:211  number: 1 becomes 0. exit 1
-  killed    lib/streak.ts:211  number: 1 becomes 0. exit 1
-  survived  lib/streak.ts:211  number: 0 becomes 1
-  killed    lib/streak.ts:212  number: 1.2 becomes 2.2. exit 1
-  killed    lib/streak.ts:212  number: 7 becomes 8. exit 1
-  killed    lib/streak.ts:212  number: 0.76 becomes 1.76. exit 1
-  killed    lib/streak.ts:212  number: 0.052 becomes 1.052. exit 1
-  killed    lib/streak.ts:212  number: 0.3 becomes 1.3. exit 1
-  killed    lib/streak.ts:212  number: 0.94 becomes 1.94. exit 1
-  killed    lib/streak.ts:213  number: 0.1 becomes 1.1. exit 1
-  killed    lib/streak.ts:213  number: 7 becomes 8. exit 1
-  killed    lib/streak.ts:213  number: 0.76 becomes 1.76. exit 1
-  killed    lib/streak.ts:213  number: 0.3 becomes 1.3. exit 1
-  killed    lib/streak.ts:213  number: 0.94 becomes 1.94. exit 1
-  killed    lib/streak.ts:213  number: 5 becomes 6. exit 1
-  killed    lib/streak.ts:214  number: 1.45 becomes 2.45. exit 1
-  killed    lib/streak.ts:214  number: 8 becomes 9. exit 1
-  killed    lib/streak.ts:214  number: 0.76 becomes 1.76. exit 1
-  killed    lib/streak.ts:214  number: 0.3 becomes 1.3. exit 1
-  killed    lib/streak.ts:214  number: 0.4 becomes 1.4. exit 1
-  killed    lib/streak.ts:214  number: 4 becomes 5. exit 1
+  killed    lib/streak.ts:230  compare: === becomes !==. exit 1
+  survived  lib/streak.ts:233  arithmetic: / becomes *
+  killed    lib/streak.ts:233  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:233  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:242  number: 1 becomes 0. exit 1
+  survived  lib/streak.ts:243  compare: < becomes <=
+  killed    lib/streak.ts:247  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:250  arithmetic: * becomes /. exit 1
+  killed    lib/streak.ts:252  number: 0 becomes 1. exit 1
+  killed    lib/streak.ts:255  boolean: false becomes true. exit 1
+  killed    lib/streak.ts:256  logic: && becomes ||. exit 1
+  killed    lib/streak.ts:257  arithmetic: - becomes +. exit 1
+  killed    lib/streak.ts:259  compare: === becomes !==. exit 1
+  killed    lib/streak.ts:259  number: 1 becomes 0. exit 1
+  killed    lib/streak.ts:263  condition: turn === 0 && flip === 1 && !older && last > total * 0.1 becomes true. exit 1
+  killed    lib/streak.ts:263  condition: turn === 0 && flip === 1 && !older && last > total * 0.1 becomes false. exit 1
+  killed    lib/streak.ts:263  operand: delete turn === 0 &&. exit 1
+  killed    lib/streak.ts:263  compare: === becomes !==. exit 1
+  killed    lib/streak.ts:263  logic: && becomes ||. exit 1
+  killed    lib/streak.ts:263  logic: && becomes ||. exit 1
+  survived  lib/streak.ts:264  number: 3 becomes 4
+  killed    lib/streak.ts:265  operand: delete && (!best || score < best.score). exit 1
+  survived  lib/streak.ts:265  compare: < becomes <=
+  killed    lib/streak.ts:268  logic: && becomes ||. exit 1

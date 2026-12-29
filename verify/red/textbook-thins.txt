@@ -1,52 +1,42 @@
 # made by 100x verify mutate
 # command: node --test tests/streak.test.ts
-# defect: lib/streak.ts:211 number: 8 becomes 9
+# defect: lib/streak.ts:230 compare: === becomes !==
 # exit: 1
-# digest: cb3d8f91c3fad25e
-FAIL  textbook-thins. a planted defect made the check fail at lib/streak.ts:211: number: 8 becomes 9 (exit 1)
-✔ a new plate, in full (3.398ms)
-✔ the textbook way thins the cells in every pass, for 40 plates (8.7394ms)
-✖ each textbook streak crosses the one before it and stays clear of the rest (56.6668ms)
-✔ a short first streak with no flaming leaves almost nothing alone (2669.5546ms)
-✔ a flamed loop on clear agar leaves no cells (0.7591ms)
-✔ the same seed gives the same plate (155.6618ms)
-✔ a drag is cut into even steps, however fast the hand (0.359ms)
-✔ when every cell was burned the plate still incubates, and stays empty (0.2215ms)
-✔ a clean loop picks up from an earlier streak it touches, and not from its own or one out of reach (0.2429ms)
-✔ crowded colonies stay smaller than ones with room, and alone means clear agar around (73.6415ms)
-✖ the still pictures show the plate these rules make (100.0205ms)
-ℹ tests 11
+# digest: 85159ad0ee87d7b5
+FAIL  textbook-thins. a planted defect made the check fail at lib/streak.ts:230: compare: === becomes !== (exit 1)
+✔ a new plate, in full (3.908ms)
+✔ the textbook way thins the cells in every pass, for 40 plates (12.7638ms)
+✔ each textbook streak crosses the one before it and stays clear of the rest (199.2996ms)
+✔ a short first streak with no flaming leaves almost nothing alone (1045.9816ms)
+✔ a flamed loop on clear agar leaves no cells (0.4382ms)
+✔ the same seed gives the same plate (114.8542ms)
+✔ a drag is cut into even steps, however fast the hand (0.3646ms)
+✔ when every cell was burned the plate still incubates, and stays empty (0.1932ms)
+✔ a clean loop picks up from an earlier streak it touches, and not from its own or one out of reach (0.2812ms)
+✔ crowded colonies stay smaller than ones with room, and alone means clear agar around (51.187ms)
+✔ the still pictures show the plate these rules make (70.8011ms)
+✔ help after a hand-drawn first streak crosses it and ends in colonies that stand alone (1472.5044ms)
+✔ after textbook streaks the help is the textbook, and with nothing in reach there is none (264.7324ms)
+✖ a later streak that crosses nothing has picked up nothing (5.687ms)
+✔ scribbling in one place stays small and quick to grow (280.9662ms)
+ℹ tests 15
 ℹ suites 0
-ℹ pass 9
-ℹ fail 2
+ℹ pass 14
+ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 7871.2794
+ℹ duration_ms 6600.1774
 
 ✖ failing tests:
 
-test at tests\streak.test.ts:39:1
-✖ each textbook streak crosses the one before it and stays clear of the rest (56.6668ms)
-  RangeError: Maximum call stack size exceeded
-      at nearest (file://<project>/tests/streak.test.ts:41:10)
-      at TestContext.<anonymous> (file://<project>/tests/streak.test.ts:42:68)
-      at Test.runInAsyncScope (node:async_hooks:228:14)
-      at Test.run (node:internal/test_runner/test:1118:25)
-      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
-      at Test.postRun (node:internal/test_runner/test:1247:19)
-      at Test.run (node:internal/test_runner/test:1175:12)
-      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
-
-test at tests\streak.test.ts:108:1
-✖ the still pictures show the plate these rules make (100.0205ms)
+test at tests\streak.test.ts:170:1
+✖ a later streak that crosses nothing has picked up nothing (5.687ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  + actual - expected
   
-  + 'ab5811a6a08ab0c7'
-  - '2f5e921bc87b68ea'
+  true !== false
   
-      at TestContext.<anonymous> (file://<project>/tests/streak.test.ts:118:10)
+      at TestContext.<anonymous> (file://<project>/tests/streak.test.ts:172:10)
       at Test.runInAsyncScope (node:async_hooks:228:14)
       at Test.run (node:internal/test_runner/test:1118:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
@@ -55,8 +45,8 @@ test at tests\streak.test.ts:108:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: 'ab5811a6a08ab0c7',
-    expected: '2f5e921bc87b68ea',
+    actual: true,
+    expected: false,
     operator: 'strictEqual',
     diff: 'simple'
   }

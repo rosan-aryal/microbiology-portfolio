@@ -5,11 +5,11 @@ import { Note } from "@/components/note";
 import { ProjectList, RoleList } from "@/components/entries";
 import { StreakPlate } from "@/components/streak-plate";
 import { profile } from "@/content/profile";
-import { filled } from "@/lib/profile";
+import { filled, hasContact } from "@/lib/profile";
 
 export default function Home() {
   const { name, intro, email, cv, education, teaching, lab, research } = profile;
-  const hasContact = filled(email) || profile.links.some((link) => filled(link.url));
+  const contact = hasContact(profile);
   const techniques = lab.techniques.filter(filled);
   const longest = Math.max(4, ...name.split(/\s+/).map((word) => word.length));
 
@@ -17,7 +17,7 @@ export default function Home() {
     <>
       <a
         href="#main"
-        className="label absolute left-4 top-0 z-20 -translate-y-full bg-ink px-4 py-3 text-glass focus:translate-y-4"
+        className="label absolute left-4 top-0 z-20 -translate-y-[120%] bg-ink px-4 py-3 text-glass focus:translate-y-4"
       >
         Skip to content
       </a>
@@ -30,7 +30,7 @@ export default function Home() {
               ["#lab", "Lab"],
               ["#research", "Research"],
               ["#education", "Education"],
-              ...(hasContact ? [["#contact", "Contact"]] : []),
+              ...(contact ? [["#contact", "Contact"]] : []),
               // A narrow phone has the CV button in view already, and no room for a sixth link.
               ...(filled(cv) ? [[cv, "CV"]] : []),
             ].map(([href, text]) => (
@@ -48,8 +48,8 @@ export default function Home() {
       </header>
 
       <main id="main">
-        <section className="shell grid grid-cols-1 gap-x-12 gap-y-10 pb-20 pt-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,min(50vw,46rem))] lg:items-center lg:pb-16 lg:pt-4">
-          <div className="@container lg:self-center">
+        <section className="shell grid grid-cols-1 gap-x-12 gap-y-10 pb-20 pt-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,min(50vw,46rem))] tall:lg:items-center lg:pb-16 lg:pt-4">
+          <div className="@container">
             <h1
               className="display leading-[0.92]"
               // Sized to its column by its longest word, so a long name never breaks inside one.
@@ -57,10 +57,10 @@ export default function Home() {
             >
               {name}
             </h1>
-            <p className="mt-6 max-w-[34ch] text-lead lg:mt-9">{intro}</p>
-            {(hasContact || filled(cv)) && (
+            {filled(intro) && <p className="mt-6 max-w-[34ch] text-lead lg:mt-9">{intro}</p>}
+            {(contact || filled(cv)) && (
               <p className="mt-8 flex flex-wrap gap-3">
-                {hasContact && <ButtonLink href="#contact">Get in touch</ButtonLink>}
+                {contact && <ButtonLink href="#contact">Get in touch</ButtonLink>}
                 {filled(cv) && (
                   <ButtonLink kind="line" href={cv}>
                     Read my CV (PDF)
@@ -68,9 +68,7 @@ export default function Home() {
                 )}
               </p>
             )}
-            <Note show={!hasContact} field="email">
-              Add your email. It turns on the contact section and its button here.
-            </Note>
+            <Note of={["name", "intro", "email", "cv", "links", "siteUrl"]} />
           </div>
           <StreakPlate />
         </section>
@@ -80,6 +78,7 @@ export default function Home() {
             <SwarmRings className="mx-auto w-full max-w-md max-lg:order-last lg:max-w-none" />
             <div>
               <h2 className="display text-say">{teaching.statement}</h2>
+              <Note of="teaching.statement" />
               <RoleList roles={teaching.roles} field="teaching.roles" />
             </div>
           </div>
@@ -88,6 +87,7 @@ export default function Home() {
         <section id="lab" className="bg-glass">
           <div className="shell py-20 lg:py-32">
             <h2 className="display max-w-[14ch] text-say">{lab.statement}</h2>
+            <Note of="lab.statement" />
             <RoleList roles={lab.roles} field="lab.roles" />
             {techniques.length > 0 && (
               <div className="mt-12 max-w-4xl">
@@ -95,17 +95,16 @@ export default function Home() {
                 <p className="mt-2 text-lead">{techniques.join(", ")}.</p>
               </div>
             )}
-            <Note show={!techniques.length} field="lab.techniques">
-              List the techniques you can do without help.
-            </Note>
+            <Note of="lab.techniques" />
             <DilutionSeries className="mt-16 lg:mt-24" />
           </div>
         </section>
 
-        <section id="research" className="bg-deep text-colony">
+        <section id="research" className="bg-deep text-colony [--focus:var(--color-colony)]">
           <div className="shell grid grid-cols-1 items-center gap-x-16 gap-y-12 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-32">
             <div className="lg:self-center">
               <h2 className="display max-w-[12ch] text-say">{research.statement}</h2>
+              <Note of="research.statement" />
               <ProjectList projects={research.projects} />
             </div>
             <DiscDiffusion className="mx-auto w-full max-w-md self-start lg:max-w-none" />
@@ -128,12 +127,10 @@ export default function Home() {
                 </li>
               ))}
           </ul>
-          <Note show={!education.some((item) => filled(item.school))} field="education">
-            Add your college and the year you finished.
-          </Note>
+          <Note of="education" />
         </section>
 
-        {hasContact && <ContactSection email={email} links={profile.links} />}
+        {contact && <ContactSection email={email} links={profile.links} />}
       </main>
 
       <footer className="border-t border-rule">
