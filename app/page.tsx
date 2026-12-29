@@ -11,7 +11,6 @@ export default function Home() {
   const { name, intro, email, cv, education, teaching, lab, research } = profile;
   const hasContact = filled(email) || profile.links.some((link) => filled(link.url));
   const techniques = lab.techniques.filter(filled);
-  // The longest word sets the size, so a long name never breaks in the middle.
   const longest = Math.max(4, ...name.split(/\s+/).map((word) => word.length));
 
   return (
@@ -55,13 +54,12 @@ export default function Home() {
       </header>
 
       <main id="main">
-        <section className="shell grid gap-x-12 gap-y-10 pb-20 pt-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,min(50vw,46rem))] lg:items-center lg:pb-16 lg:pt-4">
-          <div className="lg:self-center">
+        <section className="shell grid grid-cols-1 gap-x-12 gap-y-10 pb-20 pt-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,min(50vw,46rem))] lg:items-center lg:pb-16 lg:pt-4">
+          <div className="@container lg:self-center">
             <h1
               className="display leading-[0.92]"
-              style={{
-                fontSize: `min(10.5rem, calc((100vw - 2.5rem) / ${(longest * 0.76).toFixed(2)}), max(3.75rem, calc(41vw / ${(longest * 0.72).toFixed(2)})))`,
-              }}
+              // Sized to its column by its longest word, so a long name never breaks inside one.
+              style={{ fontSize: `min(10.5rem, calc(100cqi / ${(longest * 0.74).toFixed(2)}))` }}
             >
               {name}
             </h1>
@@ -79,7 +77,7 @@ export default function Home() {
         </section>
 
         <section id="teaching" className="border-t border-rule">
-          <div className="shell grid items-center gap-x-16 gap-y-12 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-32">
+          <div className="shell grid grid-cols-1 items-center gap-x-16 gap-y-12 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-32">
             <SwarmRings className="mx-auto w-full max-w-md max-lg:order-last lg:max-w-none" />
             <div>
               <h2 className="display text-say">{teaching.statement}</h2>
@@ -106,7 +104,7 @@ export default function Home() {
         </section>
 
         <section id="research" className="bg-deep text-colony">
-          <div className="shell grid items-center gap-x-16 gap-y-12 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-32">
+          <div className="shell grid grid-cols-1 items-center gap-x-16 gap-y-12 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-32">
             <div className="lg:self-center">
               <h2 className="display max-w-[12ch] text-say">{research.statement}</h2>
               <ProjectList projects={research.projects} />

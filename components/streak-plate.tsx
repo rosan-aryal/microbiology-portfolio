@@ -27,6 +27,7 @@ const PER_FRAME = 4;
 export function StreakPlate() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   /** Null while the sample picture is showing. */
   const [plate, setPlate] = useState<Plate | null>(null);
   /** The page is drawing the streak, so the visitor's hand waits. */
@@ -111,6 +112,8 @@ export function StreakPlate() {
     setHint("");
     const fresh = newPlate(Math.floor(Math.random() * 2 ** 32));
     show(fresh);
+    // On a phone the button can be pressed with half the plate off the screen.
+    frameRef.current?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
     return fresh;
   };
 
@@ -246,7 +249,7 @@ export function StreakPlate() {
   const keepFocus = () => statusRef.current?.focus({ preventScroll: true });
 
   return (
-    <div className="mx-auto w-full max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
+    <div ref={frameRef} className="mx-auto w-full scroll-my-3 max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
       <div className="relative aspect-square rounded-full shadow-[0_1.5rem_3rem_-1rem_rgb(60_20_28/0.45)]">
         {/* The sample is two pictures, so it is there before any script runs. */}
         {/* eslint-disable @next/next/no-img-element */}
@@ -299,9 +302,10 @@ export function StreakPlate() {
           {hint || describe(plate, busy)}
         </p>
         <noscript>
+          <style>{".needs-script { display: none }"}</style>
           <p className="label mt-2 text-quiet">Streaking the plate yourself needs JavaScript.</p>
         </noscript>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="needs-script mt-4 flex flex-wrap gap-3">
           {!streaking && !busy && (
             <>
               <Button
@@ -323,7 +327,7 @@ export function StreakPlate() {
                 <Button
                   aria-disabled={!canFlame(plate)}
                   onClick={() => {
-                    if (!canFlame(now())) return setHint("Drag across the agar first, then flame the loop.");
+                    if (!canFlame(now())) return setHint(`Streak ${plate.pass} of ${PASSES}. Drag across the agar first, then flame the loop.`);
                     keepFocus();
                     void flameLoop(now());
                   }}
@@ -335,7 +339,7 @@ export function StreakPlate() {
                 kind={plate.pass < PASSES ? "line" : "solid"}
                 aria-disabled={!canIncubate(plate)}
                 onClick={() => {
-                  if (!canIncubate(now())) return setHint("There are no cells on the agar yet. Drag across it first.");
+                  if (!canIncubate(now())) return setHint(`Streak ${plate.pass} of ${PASSES}. Drag across the agar first, then incubate.`);
                   keepFocus();
                   void growColonies(now());
                 }}
@@ -372,6 +376,9 @@ function describe(plate: Plate | null, busy: boolean) {
     return "This is a streak plate. Drag a loop of bacteria across the agar and the cells thin out, until single colonies stand apart.";
   }
   if (plate.phase === "grown") {
+    if (!plate.colonies.length) {
+      return "Nothing grew. Every cell was picked up and burned in the flame. Start with a longer first streak.";
+    }
     const alone = countAlone(plate);
     const total = plate.colonies.length.toLocaleString("en");
     const count = `${total} ${plate.colonies.length === 1 ? "colony" : "colonies"} grew, and ${alone || "none"} ${alone === 1 ? "stands" : "stand"} alone.`;

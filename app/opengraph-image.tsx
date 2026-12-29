@@ -8,13 +8,14 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const asset = (name: string) => readFile(join(process.cwd(), "assets", name));
+// Read once, outside the function, so the picture is made at build time.
+const [bold, extended, plate] = await Promise.all([
+  asset("archivo-bold.ttf"),
+  asset("archivo-bold-ext.ttf"),
+  asset("plate.png"),
+]);
 
-export default async function ShareImage() {
-  const [bold, extended, plate] = await Promise.all([
-    asset("archivo-bold.ttf"),
-    asset("archivo-bold-ext.ttf"),
-    asset("plate.png"),
-  ]);
+export default function ShareImage() {
   const longest = Math.max(...profile.name.split(/\s+/).map((word) => word.length));
 
   return new ImageResponse(

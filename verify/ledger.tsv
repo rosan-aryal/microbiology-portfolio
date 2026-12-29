@@ -1,0 +1,7 @@
+id	kind	property	covers	covers_hash	command	level	red	status	checked_at	commit	ran_hash
+no-cell-lost	invariant	Cells on the loop, in the flame and on the agar always add up to the starting number	lib/streak.ts	c36efe7451c657ac	node verify/streak-check.mjs	exhaustive	verify/red/no-cell-lost.txt	unchecked			
+one-colony-per-cell	postcondition	Incubating grows exactly one colony for each cell on the agar, where the cell was put down	lib/streak.ts	c36efe7451c657ac	node verify/streak-check.mjs	exhaustive	verify/red/one-colony-per-cell.txt	unchecked			
+flame-kills-all	postcondition	Flaming leaves no cell on the loop, burns exactly what was on it and starts the next pass	lib/streak.ts	c36efe7451c657ac	node verify/streak-check.mjs	exhaustive	verify/red/flame-kills-all.txt	unchecked			
+steps-only-when-allowed	precondition	Dragging, flaming and incubating run only when the technique allows and otherwise change nothing	lib/streak.ts	c36efe7451c657ac	node verify/streak-check.mjs	exhaustive	verify/red/steps-only-when-allowed.txt	unchecked			
+streaked-plate-grows	liveness	Any streaked plate can always be brought to a grown one, if the visitor incubates in the end	lib/streak.ts	c36efe7451c657ac	node verify/streak-check.mjs	exhaustive	verify/red/streaked-plate-grows.txt	unchecked			
+profile-check	postcondition	missingFacts names a fact exactly when it is blank, and mistakes refuses an email or link that would not work	lib/profile.ts	45094342a7a72bc8	node --test tests/profile.test.ts	sampled	verify/red/profile-check.txt	unchecked			

@@ -49,6 +49,10 @@
     outline: 3px solid currentColor;
     outline-offset: 3px;
   }
+  a,
+  button {
+    touch-action: manipulation;
+  }
   button:not(:disabled) {
     cursor: pointer;
   }
@@ -66,6 +70,7 @@
   font-weight: 640;
   letter-spacing: -0.035em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 /* The narrow hand of a label stuck to a plate. */

@@ -60,8 +60,9 @@ export const canDrag = (plate: Plate, x: number, y: number) =>
 export const canFlame = (plate: Plate) =>
   plate.phase === "streaking" && plate.touched && plate.pass < PASSES;
 
+/** Any streaked plate can be incubated, even one whose cells all went into the flame. */
 export const canIncubate = (plate: Plate) =>
-  plate.phase === "streaking" && plate.marks.some((mark) => mark.cells > 0);
+  plate.phase === "streaking" && plate.marks.length > 0;
 
 /** One step of the loop on the agar. A step off the agar changes nothing. */
 export function drag(plate: Plate, x: number, y: number): Plate {

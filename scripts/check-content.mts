@@ -1,6 +1,6 @@
 /** Lists what is still blank in content/profile.ts, and stops a build that would break. */
 import { pathToFileURL } from "node:url";
-import { mistakes, missingFacts, type Profile } from "../lib/profile";
+import { mistakes, missingFacts, type Profile } from "../lib/profile.ts";
 
 const file = process.argv[2] ?? "content/profile.ts";
 const { profile } = (await import(pathToFileURL(file).href)) as { profile: Profile };

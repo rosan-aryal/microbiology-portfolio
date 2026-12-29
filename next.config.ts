@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// The tests build the site a second time with a made-up profile. See tests/README.md.
+// The tests build the site a second time with a made-up profile. See playwright.config.ts.
 const testProfile = process.env.TEST_PROFILE;
 
 const nextConfig: NextConfig = {

@@ -5,7 +5,7 @@ export const metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main className="shell grid min-h-svh content-center items-center gap-10 py-12 md:grid-cols-2">
+    <main className="shell grid min-h-svh grid-cols-1 content-center items-center gap-10 py-12 md:grid-cols-2">
       <div>
         <h1 className="display text-say">Nothing grew here.</h1>
         <p className="mt-5 max-w-[34ch] text-lead">

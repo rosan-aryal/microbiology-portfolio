@@ -1,0 +1,7 @@
+ts	id	event	commit	hash	note	result
+2026-12-29T00:45:28Z	no-cell-lost	add	ca7f0b3	c36efe7451c657ac	Cells on the loop, in the flame and on the agar always add up to the starting number	unchecked
+2026-12-29T00:45:28Z	one-colony-per-cell	add	ca7f0b3	c36efe7451c657ac	Incubating grows exactly one colony for each cell on the agar, where the cell was put down	unchecked
+2026-12-29T00:45:29Z	flame-kills-all	add	ca7f0b3	c36efe7451c657ac	Flaming leaves no cell on the loop, burns exactly what was on it and starts the next pass	unchecked
+2026-12-29T00:45:29Z	steps-only-when-allowed	add	ca7f0b3	c36efe7451c657ac	Dragging, flaming and incubating run only when the technique allows and otherwise change nothing	unchecked
+2026-12-29T00:45:30Z	streaked-plate-grows	add	ca7f0b3	c36efe7451c657ac	Any streaked plate can always be brought to a grown one, if the visitor incubates in the end	unchecked
+2026-12-29T00:45:30Z	profile-check	add	ca7f0b3	45094342a7a72bc8	missingFacts names a fact exactly when it is blank, and mistakes refuses an email or link that would not work	unchecked
