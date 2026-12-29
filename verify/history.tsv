@@ -30,3 +30,6 @@ ts	id	event	commit	hash	note	result
 2026-12-29T00:53:54Z	textbook-thins	add	b4bf616	c36efe7451c657ac	A clean loop picks up only from earlier streaks it touches, and the textbook streaks thin the cells in every pass until at least 10 colonies stand alone	unchecked
 2026-12-29T00:53:55Z	textbook-thins	run	b4bf616	c36efe7451c657ac	exit 0, 26.2 s	holds
 2026-12-29T00:54:27Z	steps-only-when-allowed	mutate	b4bf616	c36efe7451c657ac	killed 10 (1 by a timeout), survived 14, invalid 0. 24 planted of 191 possible, seed 1. Report in verify/mutation/steps-only-when-allowed.txt	killed 10 of 24
+2026-12-29T00:55:45Z	streaked-plate-grows	mutate	8cddf96	c36efe7451c657ac	killed 11 (2 by a timeout), survived 13, invalid 0. 24 planted of 191 possible, seed 1. Report in verify/mutation/streaked-plate-grows.txt	killed 11 of 24
+2026-12-29T00:59:06Z	textbook-thins	mutate	no-commit	c36efe7451c657ac	killed 179, survived 12, invalid 0. 191 planted. Report in verify/mutation/textbook-thins.txt	killed 179 of 191
+2026-12-29T00:59:58Z	profile-check	mutate	8cddf96	45094342a7a72bc8	killed 116 (11 by a timeout), survived 4, invalid 0. 120 planted of 123 possible, seed 1. Report in verify/mutation/profile-check.txt	killed 116 of 120

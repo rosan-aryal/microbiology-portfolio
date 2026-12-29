@@ -15,6 +15,8 @@ import {
 } from "../lib/streak.ts";
 
 const seeds = Array.from({ length: 40 }, (_, i) => i * 7919 + 1);
+/** Forty finished plates, made once and shared. */
+const plates = new Map(seeds.map((seed) => [seed, textbookPlate(seed)]));
 const inPass = (plate: ReturnType<typeof newPlate>, pass: number) =>
   plate.marks.filter((mark) => mark.pass === pass).reduce((sum, mark) => sum + mark.cells, 0);
 
@@ -25,8 +27,7 @@ test("a new plate, in full", () => {
 });
 
 test("the textbook way thins the cells in every pass, for 40 plates", () => {
-  for (const seed of seeds) {
-    const plate = textbookPlate(seed);
+  for (const [seed, plate] of plates) {
     const [one, two, three, four] = [1, 2, 3, 4].map((pass) => inPass(plate, pass));
     assert.ok(one > two * 4 && two > three * 2 && three > four, `seed ${seed}: ${one} ${two} ${three} ${four}`);
     assert.equal(plate.load + plate.burned + cellsOnAgar(plate), START_CELLS);
@@ -36,11 +37,11 @@ test("the textbook way thins the cells in every pass, for 40 plates", () => {
 });
 
 test("a short first streak with no flaming leaves almost nothing alone", () => {
-  for (const seed of seeds) {
+  for (const [seed, careful] of plates) {
     let plate = newPlate(seed);
     for (const { x, y } of textbookPath(1)) plate = drag(plate, x, y);
     const lazy = countAlone(incubate(plate));
-    assert.ok(lazy < countAlone(textbookPlate(seed)) / 2, `seed ${seed}: ${lazy}`);
+    assert.ok(lazy < countAlone(careful) / 2, `seed ${seed}: ${lazy}`);
   }
 });
 

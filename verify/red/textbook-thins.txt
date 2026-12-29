@@ -1,0 +1,78 @@
+# made by 100x verify mutate
+# command: node --test tests/streak.test.ts
+# defect: lib/streak.ts:12 number: 2400 becomes 2401
+# exit: 1
+# digest: 030572bd4d41f1ef
+FAIL  textbook-thins. a planted defect made the check fail at lib/streak.ts:12: number: 2400 becomes 2401 (exit 1)
+✖ a new plate, in full (7.9898ms)
+✔ the textbook way thins the cells in every pass, for 40 plates (8091.9494ms)
+✔ a short first streak with no flaming leaves almost nothing alone (21731.66ms)
+✔ a flamed loop on clear agar leaves no cells (2.6246ms)
+✔ the same seed gives the same plate (537.4547ms)
+✔ a drag is cut into even steps, however fast the hand (1.6322ms)
+✔ when every cell was burned the plate still incubates, and stays empty (1.0739ms)
+✔ a clean loop picks up from an earlier streak it touches, and not from its own or one out of reach (2.1849ms)
+✔ crowded colonies stay smaller than ones with room, and alone means clear agar around (161.1461ms)
+✖ the still pictures show the plate these rules make (175.3241ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33797.6149
+
+✖ failing tests:
+
+test at tests\streak.test.ts:21:1
+✖ a new plate, in full (7.9898ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      burned: 0,
+      colonies: [],
+  +   load: 2401,
+  -   load: 2400,
+      marks: [],
+      pass: 1,
+      phase: 'streaking',
+      seed: 5,
+      touched: false
+  
+      at TestContext.<anonymous> (file://<project>/tests/streak.test.ts:22:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { phase: 'streaking', pass: 1, load: 2401, burned: 0, touched: false, marks: [], colonies: [], seed: 5 },
+    expected: { phase: 'streaking', pass: 1, load: 2400, burned: 0, touched: false, marks: [], colonies: [], seed: 5 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\streak.test.ts:100:1
+✖ the still pictures show the plate these rules make (175.3241ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '1c5602237fe92e26'
+  - '671017587a841616'
+  
+      at TestContext.<anonymous> (file://<project>/tests/streak.test.ts:110:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1c5602237fe92e26',
+    expected: '671017587a841616',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

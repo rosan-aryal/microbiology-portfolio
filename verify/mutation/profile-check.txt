@@ -1,0 +1,143 @@
+$ node --test tests/profile.test.ts
+mutate profile-check
+files lib/profile.ts
+planted 120 of 123 possible edits (sampled, seed 1, at most 120).
+killed    116 (11 by a timeout). The check failed on a planted defect.
+survived  4. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     116 of 120 caught of the defects that ran, 96.7%. Without the 11 that only ran out of time: 105 of 120, 87.5%.
+
+survivors. Each is a defect the check did not notice.
+  lib/profile.ts:117  operand: delete filled(link.url) &&
+  lib/profile.ts:120  operand: delete filled(link.url) &&
+  lib/profile.ts:136  condition: /\s/.test(text) becomes false
+  lib/profile.ts:139  compare: === becomes !==
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/profile.ts:49  compare: !== becomes ===. exit 1
+  killed    lib/profile.ts:49  word: "title" becomes "name". exit 1
+  killed    lib/profile.ts:49  word: "title" becomes "intro". exit 1
+  killed    lib/profile.ts:49  word: "title" becomes "email". exit 1
+  killed    lib/profile.ts:49  word: "title" becomes "cv". timed out after 12 s
+  killed    lib/profile.ts:49  word: "title" becomes "siteUrl". exit 1
+  killed    lib/profile.ts:49  word: "title" becomes "links". exit 1
+  killed    lib/profile.ts:49  logic: && becomes ||. exit 1
+  killed    lib/profile.ts:56  condition: Array.isArray(value) ? !value.some(filled) : !filled(value) becomes true. timed out after 12 s
+  killed    lib/profile.ts:56  condition: Array.isArray(value) ? !value.some(filled) : !filled(value) becomes false. timed out after 12 s
+  killed    lib/profile.ts:59  word: "name" becomes "title". timed out after 12 s
+  killed    lib/profile.ts:59  word: "name" becomes "intro". timed out after 12 s
+  killed    lib/profile.ts:59  word: "name" becomes "email". exit 1
+  killed    lib/profile.ts:59  word: "name" becomes "cv". exit 1
+  killed    lib/profile.ts:59  word: "name" becomes "siteUrl". exit 1
+  killed    lib/profile.ts:59  word: "name" becomes "links". exit 1
+  killed    lib/profile.ts:60  word: "intro" becomes "title". exit 1
+  killed    lib/profile.ts:60  word: "intro" becomes "name". exit 1
+  killed    lib/profile.ts:60  word: "intro" becomes "email". exit 1
+  killed    lib/profile.ts:60  word: "intro" becomes "cv". exit 1
+  killed    lib/profile.ts:60  word: "intro" becomes "siteUrl". exit 1
+  killed    lib/profile.ts:60  word: "intro" becomes "links". exit 1
+  killed    lib/profile.ts:61  word: "email" becomes "title". exit 1
+  killed    lib/profile.ts:61  word: "email" becomes "name". exit 1
+  killed    lib/profile.ts:61  word: "email" becomes "intro". exit 1
+  killed    lib/profile.ts:61  word: "email" becomes "cv". exit 1
+  killed    lib/profile.ts:61  word: "email" becomes "siteUrl". exit 1
+  killed    lib/profile.ts:61  word: "email" becomes "links". exit 1
+  killed    lib/profile.ts:62  word: "cv" becomes "title". exit 1
+  killed    lib/profile.ts:62  word: "cv" becomes "name". exit 1
+  killed    lib/profile.ts:62  word: "cv" becomes "intro". exit 1
+  killed    lib/profile.ts:62  word: "cv" becomes "email". exit 1
+  killed    lib/profile.ts:62  word: "cv" becomes "siteUrl". exit 1
+  killed    lib/profile.ts:62  word: "cv" becomes "links". exit 1
+  killed    lib/profile.ts:63  word: "siteUrl" becomes "title". exit 1
+  killed    lib/profile.ts:63  word: "siteUrl" becomes "name". exit 1
+  killed    lib/profile.ts:63  word: "siteUrl" becomes "intro". exit 1
+  killed    lib/profile.ts:63  word: "siteUrl" becomes "email". exit 1
+  killed    lib/profile.ts:63  word: "siteUrl" becomes "cv". exit 1
+  killed    lib/profile.ts:63  word: "siteUrl" becomes "links". exit 1
+  killed    lib/profile.ts:64  word: "links" becomes "title". exit 1
+  killed    lib/profile.ts:64  word: "links" becomes "name". exit 1
+  killed    lib/profile.ts:64  word: "links" becomes "intro". exit 1
+  killed    lib/profile.ts:64  word: "links" becomes "email". exit 1
+  killed    lib/profile.ts:64  word: "links" becomes "cv". exit 1
+  killed    lib/profile.ts:64  word: "links" becomes "siteUrl". exit 1
+  killed    lib/profile.ts:66  condition: !profile.education.length becomes true. exit 1
+  killed    lib/profile.ts:66  condition: !profile.education.length becomes false. exit 1
+  killed    lib/profile.ts:66  word: "education" becomes "title". exit 1
+  killed    lib/profile.ts:66  word: "education" becomes "name". exit 1
+  killed    lib/profile.ts:66  word: "education" becomes "intro". exit 1
+  killed    lib/profile.ts:66  word: "education" becomes "email". exit 1
+  killed    lib/profile.ts:66  word: "education" becomes "cv". timed out after 12 s
+  killed    lib/profile.ts:66  word: "education" becomes "siteUrl". timed out after 12 s
+  killed    lib/profile.ts:74  condition: !list.length becomes true. timed out after 12 s
+  killed    lib/profile.ts:74  condition: !list.length becomes false. timed out after 12 s
+  killed    lib/profile.ts:86  condition: !profile.research.projects.length becomes true. exit 1
+  killed    lib/profile.ts:86  condition: !profile.research.projects.length becomes false. exit 1
+  killed    lib/profile.ts:104  condition: !filled(profile.name) becomes true. exit 1
+  killed    lib/profile.ts:104  condition: !filled(profile.name) becomes false. exit 1
+  killed    lib/profile.ts:105  word: "name" becomes "title". exit 1
+  killed    lib/profile.ts:105  word: "name" becomes "intro". exit 1
+  killed    lib/profile.ts:105  word: "name" becomes "cv". exit 1
+  killed    lib/profile.ts:105  word: "name" becomes "siteUrl". timed out after 12 s
+  killed    lib/profile.ts:105  word: "name" becomes "links". timed out after 12 s
+  killed    lib/profile.ts:107  condition: filled(email) && !/^[^\s@:?&]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email) becomes true. exit 1
+  killed    lib/profile.ts:107  condition: filled(email) && !/^[^\s@:?&]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email) becomes false. exit 1
+  killed    lib/profile.ts:107  operand: delete filled(email) &&. exit 1
+  killed    lib/profile.ts:107  operand: delete && !/^[^\s@:?&]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email). exit 1
+  killed    lib/profile.ts:107  logic: && becomes ||. exit 1
+  killed    lib/profile.ts:108  word: "email" becomes "title". exit 1
+  killed    lib/profile.ts:108  word: "email" becomes "name". exit 1
+  killed    lib/profile.ts:108  word: "email" becomes "intro". exit 1
+  killed    lib/profile.ts:108  word: "email" becomes "cv". exit 1
+  killed    lib/profile.ts:108  word: "email" becomes "siteUrl". exit 1
+  killed    lib/profile.ts:110  condition: filled(cv) && !/^\/[^\s/][^\s]*$/.test(cv) becomes true. exit 1
+  killed    lib/profile.ts:110  condition: filled(cv) && !/^\/[^\s/][^\s]*$/.test(cv) becomes false. exit 1
+  killed    lib/profile.ts:110  operand: delete filled(cv) &&. exit 1
+  killed    lib/profile.ts:110  operand: delete && !/^\/[^\s/][^\s]*$/.test(cv). exit 1
+  killed    lib/profile.ts:110  logic: && becomes ||. exit 1
+  killed    lib/profile.ts:111  word: "cv" becomes "title". exit 1
+  killed    lib/profile.ts:111  word: "cv" becomes "name". exit 1
+  killed    lib/profile.ts:111  word: "cv" becomes "intro". exit 1
+  killed    lib/profile.ts:111  word: "cv" becomes "email". exit 1
+  killed    lib/profile.ts:111  word: "cv" becomes "siteUrl". exit 1
+  killed    lib/profile.ts:111  word: "cv" becomes "links". exit 1
+  killed    lib/profile.ts:113  condition: filled(siteUrl) && !isWebAddress(siteUrl) becomes true. exit 1
+  killed    lib/profile.ts:113  condition: filled(siteUrl) && !isWebAddress(siteUrl) becomes false. exit 1
+  killed    lib/profile.ts:113  operand: delete filled(siteUrl) &&. exit 1
+  killed    lib/profile.ts:113  operand: delete && !isWebAddress(siteUrl). exit 1
+  killed    lib/profile.ts:113  logic: && becomes ||. exit 1
+  killed    lib/profile.ts:114  word: "siteUrl" becomes "title". exit 1
+  killed    lib/profile.ts:114  word: "siteUrl" becomes "name". exit 1
+  killed    lib/profile.ts:114  word: "siteUrl" becomes "intro". exit 1
+  killed    lib/profile.ts:114  word: "siteUrl" becomes "email". exit 1
+  killed    lib/profile.ts:114  word: "siteUrl" becomes "cv". exit 1
+  killed    lib/profile.ts:114  word: "siteUrl" becomes "links". exit 1
+  killed    lib/profile.ts:117  condition: filled(link.url) && !isWebAddress(link.url) becomes true. exit 1
+  killed    lib/profile.ts:117  condition: filled(link.url) && !isWebAddress(link.url) becomes false. exit 1
+  survived  lib/profile.ts:117  operand: delete filled(link.url) &&
+  killed    lib/profile.ts:117  operand: delete && !isWebAddress(link.url). exit 1
+  killed    lib/profile.ts:117  logic: && becomes ||. exit 1
+  killed    lib/profile.ts:120  condition: filled(link.url) && !filled(link.label) becomes true. exit 1
+  killed    lib/profile.ts:120  condition: filled(link.url) && !filled(link.label) becomes false. exit 1
+  survived  lib/profile.ts:120  operand: delete filled(link.url) &&
+  killed    lib/profile.ts:120  operand: delete && !filled(link.label). exit 1
+  killed    lib/profile.ts:120  logic: && becomes ||. exit 1
+  killed    lib/profile.ts:125  condition: filled(project.link) && !isWebAddress(project.link) becomes true. exit 1
+  killed    lib/profile.ts:125  condition: filled(project.link) && !isWebAddress(project.link) becomes false. exit 1
+  killed    lib/profile.ts:125  operand: delete filled(project.link) &&. exit 1
+  killed    lib/profile.ts:125  operand: delete && !isWebAddress(project.link). exit 1
+  killed    lib/profile.ts:125  logic: && becomes ||. exit 1
+  killed    lib/profile.ts:136  condition: /\s/.test(text) becomes true. exit 1
+  survived  lib/profile.ts:136  condition: /\s/.test(text) becomes false
+  killed    lib/profile.ts:136  boolean: false becomes true. exit 1
+  killed    lib/profile.ts:139  compare: === becomes !==. exit 1
+  killed    lib/profile.ts:139  logic: || becomes &&. exit 1
+  survived  lib/profile.ts:139  compare: === becomes !==
+  killed    lib/profile.ts:139  logic: && becomes ||. exit 1
+  killed    lib/profile.ts:141  boolean: false becomes true. exit 1

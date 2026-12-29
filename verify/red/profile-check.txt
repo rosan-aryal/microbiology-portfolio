@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: node --test tests/profile.test.ts
+# defect: lib/profile.ts:49 compare: !== becomes ===
+# exit: 1
+# digest: 811749077d474f03
+FAIL  profile-check. a planted defect made the check fail at lib/profile.ts:49: compare: !== becomes === (exit 1)
+✔ a complete profile has nothing missing and nothing wrong (70.1651ms)
+✔ blanking any one fact names exactly that fact (24.8057ms)
+✖ an entry with only a title has no detail (199.1337ms)
+✔ emails and links that would not work are refused (12.7025ms)
+✔ the profile that ships is valid and claims nothing it was not told (13.1029ms)
+✔ content:check lists blanks, passes a full file and stops a broken one (6943.8262ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8728.5093
+
+✖ failing tests:
+
+test at tests\profile.test.ts:56:1
+✖ an entry with only a title has no detail (199.1337ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<project>/tests/profile.test.ts:58:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
