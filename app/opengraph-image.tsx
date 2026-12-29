@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { profile } from "@/content/profile";
 
+export const dynamic = "force-static";
 export const alt = `${profile.name}, microbiology. A streaked blood agar plate.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

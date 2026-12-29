@@ -4,8 +4,8 @@ import type { NextConfig } from "next";
 const testProfile = process.env.TEST_PROFILE;
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Plain files, so any static host can serve them. They land in the out folder.
+  output: "export",
   poweredByHeader: false,
   distDir: testProfile ? ".next-test" : ".next",
   turbopack: {
