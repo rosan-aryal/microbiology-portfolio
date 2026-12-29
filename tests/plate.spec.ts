@@ -1,28 +1,54 @@
-import { expect, test, type Page } from "@playwright/test";
-import { textbookPath } from "../lib/streak";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { PASSES, countAlone, drag, flame, incubate, newPlate, stepsBetween, textbookPath } from "../lib/streak";
 import { expectAccessible } from "./helpers";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const plate = (page: Page) => page.locator("canvas");
 const status = (page: Page) => page.getByRole("status").first();
 
-/** Where a pass goes on the screen, a point every few steps. The site fills in the rest. */
+/** Every run gets the same cells, so a drawn plate can be compared with the rules alone. */
+const sameCells = (target: Page | BrowserContext) => target.addInitScript(() => void (Math.random = () => 0.5));
+test.beforeEach(({ page }) => sameCells(page));
+
+/** The points a hand goes through in one pass, a few steps apart. The site fills in the rest. */
+const byHand = (pass: number) => textbookPath(pass).filter((_, i) => i % 4 === 0);
+
+/** The same points on the screen. */
 async function route(page: Page, pass: number) {
   const box = (await plate(page).boundingBox())!;
-  return textbookPath(pass)
-    .filter((_, i) => i % 4 === 0)
-    .map(({ x, y }) => ({
-      x: box.x + (box.width / 2) * (1 + x * 0.925),
-      y: box.y + (box.height / 2) * (1 + y * 0.925),
-    }));
+  return byHand(pass).map(({ x, y }) => ({
+    x: box.x + (box.width / 2) * (1 + x * 0.925),
+    y: box.y + (box.height / 2) * (1 + y * 0.925),
+  }));
 }
 
-async function expectGoodPlate(page: Page) {
+async function readPlate(page: Page) {
   await expect(plate(page)).toHaveAttribute("data-phase", "grown");
   const text = await status(page).innerText();
   const [, total, alone] = text.match(/^([\d,]+) colonies grew, and (\d+) stand alone/) ?? [];
-  expect(Number(total?.replace(",", ""))).toBeGreaterThan(1000);
-  expect(Number(alone)).toBeGreaterThanOrEqual(8);
+  return { total: Number(total?.replace(",", "")), alone: Number(alone) };
+}
+
+/** The page lost nothing of what the hand drew: it grew what the rules grow from the same drags. */
+async function expectWhatWasDrawn(page: Page) {
+  let drawn = newPlate(2 ** 31);
+  for (let pass = 1; pass <= PASSES; pass++) {
+    let [last] = byHand(pass);
+    drawn = drag(drawn, last.x, last.y);
+    for (const point of byHand(pass)) {
+      for (const step of stepsBetween(last, point)) drawn = drag(drawn, (last = step).x, step.y);
+    }
+    drawn = flame(drawn);
+  }
+  drawn = incubate(drawn);
+  expect(await readPlate(page)).toEqual({ total: drawn.colonies.length, alone: countAlone(drawn) });
+}
+
+/** The page drew the streaks itself. */
+async function expectGoodPlate(page: Page) {
+  const { total, alone } = await readPlate(page);
+  expect(total).toBeGreaterThan(1000);
+  expect(alone).toBeGreaterThanOrEqual(5);
 }
 
 test("by mouse: streak, flame, incubate, and see colonies that stand alone", async ({ page }) => {
@@ -39,8 +65,10 @@ test("by mouse: streak, flame, incubate, and see colonies that stand alone", asy
     if (pass < 4) await button(page, "Flame the loop").click();
   }
   await expect(button(page, "Flame the loop")).toHaveCount(0);
-  await button(page, "Incubate").click();
-  await expectGoodPlate(page);
+  // The count is the reward, so it waits for the colonies. A second click does no harm.
+  await button(page, "Incubate").dblclick();
+  await expect(status(page)).toHaveText(/^Incubating\./);
+  await expectWhatWasDrawn(page);
   await button(page, "Streak another plate").click();
   await expect(status(page)).toContainText("Streak 1 of 4");
 });
@@ -51,6 +79,7 @@ test("by touch: the page scrolls until the visitor chooses to streak", async ({ 
     isMobile: true,
     hasTouch: true,
   });
+  await sameCells(context);
   const page = await context.newPage();
   await page.goto("/");
   const touchAction = () => plate(page).evaluate((node) => getComputedStyle(node).touchAction);
@@ -80,7 +109,7 @@ test("by touch: the page scrolls until the visitor chooses to streak", async ({ 
   expect(await page.evaluate(() => scrollY)).toBe(scrolled);
   await page.waitForTimeout(500);
   await button(page, "Incubate").tap();
-  await expectGoodPlate(page);
+  await expectWhatWasDrawn(page);
   expect(await touchAction()).toBe("auto");
   await context.close();
 });

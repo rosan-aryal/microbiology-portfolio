@@ -1,4 +1,4 @@
-import { STEP, type Plate } from "./streak";
+import { GAP, STEP, type Plate } from "./streak";
 
 /**
  * Draws a blood agar plate on a square canvas. Used live by the page, and by
@@ -8,19 +8,21 @@ import { STEP, type Plate } from "./streak";
 /** Half the canvas is 1 / AGAR of a plate radius: the rest is the glass. */
 export const AGAR = 0.925;
 
-export type Loop = { x: number; y: number; loaded: boolean; hot: boolean };
+export type Loop = { x: number; y: number; loaded: boolean; /** 0 is cool, 1 is glowing. */ heat: number };
 
 type Scene = {
   plate: Plate | null;
   /** 0 is before incubation, 1 is fully grown. */
   growth?: number;
+  /** How many of the colonies that stand alone are circled, 0 to 1. */
+  circled?: number;
   loop?: Loop | null;
   /** Where the next streak could go. */
   guide?: { x: number; y: number }[];
 };
 
 export function drawPlate(ctx: CanvasRenderingContext2D, size: number, scene: Scene) {
-  const { plate, growth = 1, loop, guide } = scene;
+  const { plate, growth = 1, circled = 0, loop, guide } = scene;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, size, size);
   ctx.drawImage(emptyDish(size), 0, 0);
@@ -45,6 +47,10 @@ export function drawPlate(ctx: CanvasRenderingContext2D, size: number, scene: Sc
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(glare(size), 0, 0);
+  if (plate && circled > 0) {
+    ctx.setTransform(unit, 0, 0, unit, size / 2, size / 2);
+    drawCircles(ctx, plate, circled);
+  }
   if (loop) {
     ctx.setTransform(unit, 0, 0, unit, size / 2, size / 2);
     drawLoop(ctx, loop);
@@ -70,9 +76,10 @@ function drawGrooves(ctx: CanvasRenderingContext2D, plate: Plate) {
 }
 
 function drawColonies(ctx: CanvasRenderingContext2D, plate: Plate, growth: number, size: number) {
-  const scale = plate.colonies.map((_, i) => {
-    // Not every colony shows up at the same hour.
-    const late = ((i * 7919) % 100) / 220;
+  const scale = plate.colonies.map(({ r }, i) => {
+    // The crowded streaks show first, and the big ones that stand alone last.
+    const room = Math.min(1, r / 0.028);
+    const late = room * 0.36 + ((i * 7919) % 100) / 1000;
     const t = Math.min(1, Math.max(0, (growth - late) / (1 - 0.46)));
     return 1 - (1 - t) ** 3;
   });
@@ -99,7 +106,22 @@ function drawColonies(ctx: CanvasRenderingContext2D, plate: Plate, growth: numbe
   });
 }
 
-function drawLoop(ctx: CanvasRenderingContext2D, { x, y, loaded, hot }: Loop) {
+/** Marker on the glass around each colony worth picking, one after another. */
+function drawCircles(ctx: CanvasRenderingContext2D, plate: Plate, circled: number) {
+  const alone = plate.colonies.filter((colony) => colony.alone);
+  ctx.strokeStyle = "#f4f8f8";
+  ctx.lineWidth = 0.007;
+  alone.forEach(({ x, y, r }, i) => {
+    const drawn = Math.min(1, (circled - (i / alone.length) * 0.65) / 0.35);
+    if (drawn <= 0) return;
+    ctx.beginPath();
+    // Just under half the gap, so two circles never touch.
+    ctx.arc(x, y, r + GAP / 2 - 0.004, -2.2, -2.2 + Math.PI * 2 * drawn);
+    ctx.stroke();
+  });
+}
+
+function drawLoop(ctx: CanvasRenderingContext2D, { x, y, loaded, heat }: Loop) {
   const ring = 0.03;
   const lean = { x: 0.5, y: -0.866 };
   const at = (distance: number) => [x + lean.x * distance, y + lean.y * distance] as const;
@@ -117,13 +139,36 @@ function drawLoop(ctx: CanvasRenderingContext2D, { x, y, loaded, hot }: Loop) {
     ctx.arc(x, y, ring, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.strokeStyle = hot ? "#ff9d3c" : "#e8eef0";
+  const wire = () => {
+    ctx.beginPath();
+    ctx.arc(x, y, ring, 0, Math.PI * 2);
+    ctx.moveTo(...at(ring));
+    ctx.lineTo(...at(0.42));
+    ctx.stroke();
+  };
+  ctx.strokeStyle = "#e8eef0";
   ctx.lineWidth = 0.011;
-  ctx.beginPath();
-  ctx.arc(x, y, ring, 0, Math.PI * 2);
-  ctx.moveTo(...at(ring));
-  ctx.lineTo(...at(0.42));
-  ctx.stroke();
+  wire();
+  if (heat > 0) {
+    // The tip glows brightest, and the light falls on the agar around it.
+    const light = ctx.createRadialGradient(x, y, 0, x, y, 0.26);
+    light.addColorStop(0, "rgba(255, 170, 70, 0.6)");
+    light.addColorStop(1, "rgba(255, 110, 30, 0)");
+    const glow = ctx.createLinearGradient(...at(-ring), ...at(0.42));
+    glow.addColorStop(0, "#fff0c2");
+    glow.addColorStop(0.3, "#ff9d3c");
+    glow.addColorStop(1, "rgba(200, 50, 20, 0)");
+    ctx.save();
+    ctx.globalAlpha = heat;
+    ctx.fillStyle = light;
+    ctx.beginPath();
+    ctx.arc(x, y, 0.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = glow;
+    ctx.lineWidth = 0.015;
+    wire();
+    ctx.restore();
+  }
   ctx.strokeStyle = "#1c1315";
   ctx.lineWidth = 0.032;
   ctx.beginPath();

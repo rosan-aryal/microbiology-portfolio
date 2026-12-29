@@ -20,7 +20,8 @@ import { Button } from "./button";
 type Point = { x: number; y: number };
 
 const GROW_MS = 2200;
-const FLAME_MS = 650;
+const CIRCLE_MS = 900;
+const FLAME_MS = 800;
 /** Points of the textbook streak drawn in each frame. */
 const PER_FRAME = 4;
 
@@ -32,12 +33,15 @@ export function StreakPlate() {
   const [plate, setPlate] = useState<Plate | null>(null);
   /** The page is drawing the streak, so the visitor's hand waits. */
   const [busy, setBusy] = useState(false);
+  /** The count waits until there is something to count. */
+  const [growing, setGrowing] = useState(false);
   const [hint, setHint] = useState("");
 
   // What the next frame draws. Kept out of React so a drag costs no renders.
   const live = useRef({
     plate: null as Plate | null,
     growth: 1,
+    circled: 0,
     loop: null as Loop | null,
     last: null as Point | null,
     run: 0,
@@ -50,13 +54,14 @@ export function StreakPlate() {
     requestAnimationFrame(() => {
       live.current.queued = false;
       const canvas = canvasRef.current;
-      const { plate, growth, loop } = live.current;
+      const { plate, growth, circled, loop } = live.current;
       const ctx = canvas?.getContext("2d");
       if (!canvas || !ctx || !plate) return;
       const waiting = plate.phase === "streaking" && !plate.touched;
       drawPlate(ctx, canvas.width, {
         plate,
         growth,
+        circled,
         loop,
         guide: waiting ? textbookPath(plate.pass) : undefined,
       });
@@ -109,6 +114,8 @@ export function StreakPlate() {
     live.current.loop = null;
     live.current.last = null;
     live.current.growth = 0;
+    live.current.circled = 0;
+    setGrowing(false);
     setHint("");
     const fresh = newPlate(Math.floor(Math.random() * 2 ** 32));
     show(fresh);
@@ -136,7 +143,7 @@ export function StreakPlate() {
     const path = textbookPath(from.pass);
     const place = (point: Point) => {
       next = drag(next, point.x, point.y);
-      live.current.loop = { ...point, loaded: next.load > 0, hot: false };
+      live.current.loop = { ...point, loaded: next.load > 0, heat: 0 };
     };
     if (calm()) {
       path.forEach(place);
@@ -159,30 +166,44 @@ export function StreakPlate() {
   const flameLoop = async (from: Plate) => {
     const next = flame(from);
     live.current.last = null;
-    if (!calm()) {
-      const at = live.current.loop ?? { x: 0.5, y: 0.2 };
-      live.current.loop = { x: at.x, y: at.y, loaded: false, hot: true };
-      show(next);
-      const finished = await animate((elapsed) => elapsed < FLAME_MS);
-      if (!finished) return null;
-      live.current.loop = null;
-    }
     show(next);
-    return next;
+    if (calm()) return next;
+    // Only a picture. The visitor may already be drawing, so it never touches the plate,
+    // and it ends as soon as the hand has the loop.
+    const { x, y } = live.current.loop ?? { x: 0.5, y: 0.2 };
+    let glowing: Loop = { x, y, loaded: false, heat: 0 };
+    live.current.loop = glowing;
+    const finished = await animate((elapsed) => {
+      if (live.current.loop !== glowing) return false;
+      // Up fast, then a slower cooling.
+      const t = Math.min(1, elapsed / FLAME_MS);
+      glowing = { ...glowing, heat: t < 0.3 ? t / 0.3 : (1 - t) / 0.7 };
+      live.current.loop = t < 1 ? glowing : null;
+      paint();
+      return t < 1;
+    });
+    return finished ? next : null;
   };
 
   const growColonies = async (from: Plate) => {
     const next = incubate(from);
     live.current.loop = null;
-    live.current.growth = calm() ? 1 : 0;
+    live.current.growth = live.current.circled = calm() ? 1 : 0;
     show(next);
-    if (!calm()) {
-      await animate((elapsed) => {
-        live.current.growth = Math.min(1, elapsed / GROW_MS);
-        paint();
-        return elapsed < GROW_MS;
-      });
-    }
+    if (calm()) return;
+    setGrowing(true);
+    const grown = await animate((elapsed) => {
+      live.current.growth = Math.min(1, elapsed / GROW_MS);
+      paint();
+      return elapsed < GROW_MS;
+    });
+    if (!grown) return;
+    setGrowing(false);
+    await animate((elapsed) => {
+      live.current.circled = Math.min(1, elapsed / CIRCLE_MS);
+      paint();
+      return elapsed < CIRCLE_MS;
+    });
   };
 
   const showMe = async () => {
@@ -196,38 +217,45 @@ export function StreakPlate() {
       next = await flameLoop(next);
     }
     if (!next) return;
-    await growColonies(next);
     setBusy(false);
+    await growColonies(next);
   };
 
-  const place = (event: PointerEvent<HTMLCanvasElement>): Point => {
+  /**
+   * Where the pointer has been since the last event, in plate units. A browser sends one
+   * move a frame, and without the points it merged a quick zigzag would lose its corners.
+   */
+  const trail = (event: PointerEvent<HTMLCanvasElement>): Point[] => {
     const box = event.currentTarget.getBoundingClientRect();
     const unit = (box.width / 2) * AGAR;
-    return {
-      x: (event.clientX - box.left - box.width / 2) / unit,
-      y: (event.clientY - box.top - box.height / 2) / unit,
-    };
+    const merged = event.nativeEvent.getCoalescedEvents?.() ?? [];
+    return (merged.length ? merged : [event]).map(({ clientX, clientY }) => ({
+      x: (clientX - box.left - box.width / 2) / unit,
+      y: (clientY - box.top - box.height / 2) / unit,
+    }));
   };
 
   const onDown = (event: PointerEvent<HTMLCanvasElement>) => {
     if (busy || live.current.plate?.phase !== "streaking" || !event.isPrimary) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    live.current.last = place(event);
-    touch([live.current.last]);
+    const [here] = trail(event).slice(-1);
+    live.current.last = here;
+    touch([here]);
   };
 
   const onMove = (event: PointerEvent<HTMLCanvasElement>) => {
     const state = live.current;
     if (busy || state.plate?.phase !== "streaking" || !event.isPrimary) return;
-    const here = place(event);
+    const points = trail(event);
     if (state.last) {
-      const steps = stepsBetween(state.last, here);
-      if (steps.length) {
-        state.last = steps[steps.length - 1];
-        touch(steps);
+      const steps: Point[] = [];
+      for (const point of points) {
+        steps.push(...stepsBetween(state.last, point));
+        state.last = steps.at(-1) ?? state.last;
       }
+      if (steps.length) touch(steps);
     }
-    state.loop = { ...here, loaded: state.plate.load > 0, hot: false };
+    state.loop = { ...points[points.length - 1], loaded: state.plate.load > 0, heat: 0 };
     paint();
   };
 
@@ -284,7 +312,7 @@ export function StreakPlate() {
             plate?.phase === "grown" ? "Your plate, grown." : "Your plate. Drag across it to streak."
           }
           aria-hidden={!plate}
-          data-phase={plate?.phase ?? "sample"}
+          data-phase={growing ? "growing" : (plate?.phase ?? "sample")}
           className={`absolute inset-0 size-full scroll-mt-3 rounded-full select-none ${plate ? "" : "invisible"} ${
             streaking && !busy ? "touch-none pointer-fine:cursor-none" : ""
           }`}
@@ -305,14 +333,15 @@ export function StreakPlate() {
           tabIndex={-1}
           className="min-h-[4.8em] max-w-[56ch] outline-none sm:min-h-[3.2em] sideways:min-h-0 sideways:text-label"
         >
-          {hint || describe(plate, busy)}
+          {hint || (growing ? "Incubating. Each cell left on the agar is dividing into a colony." : describe(plate, busy))}
         </p>
         <noscript>
           <style>{".needs-script { display: none }"}</style>
           <p className="label mt-2 text-quiet">Streaking the plate yourself needs JavaScript.</p>
         </noscript>
-        <div className="needs-script mt-4 flex flex-wrap gap-3 sideways:mt-3 sideways:gap-2 sideways:[&_button]:min-h-11 sideways:[&_button]:px-3">
-          {!streaking && !busy && (
+        <div className="needs-script mt-4 flex min-h-12 flex-wrap gap-3 sideways:mt-3 sideways:gap-2 sideways:[&_button]:min-h-11 sideways:[&_button]:px-3">
+          {/* Nothing to press while it grows: a second click on Incubate would land on a new plate. */}
+          {!streaking && !busy && !growing && (
             <>
               <Button
                 kind="ink"
@@ -392,7 +421,9 @@ function describe(plate: Plate | null, busy: boolean) {
     if (!alone) {
       return `${count} Flame the loop between streaks and cross the last one only a few times, so fewer cells carry over.`;
     }
-    return `${count} A colony on its own grew from one cell here, so picking it gives you a pure culture.`;
+    return alone === 1
+      ? `${count} The circled one grew from one cell here: a pure culture.`
+      : `${count} Each circled one grew from one cell here: a pure culture.`;
   }
   const step = `Streak ${plate.pass} of ${PASSES}.`;
   if (busy) {
@@ -409,5 +440,5 @@ function describe(plate: Plate | null, busy: boolean) {
   if (plate.pass < PASSES) {
     return `${step} The loop is clean. Cross the end of your last streak a few times, then carry on into clear agar.`;
   }
-  return `${step} Cross the last streak once or twice, then zigzag into the middle and incubate.`;
+  return `${step} Cross the last streak a few times, then zigzag into the middle. Keep clear of the first streak.`;
 }

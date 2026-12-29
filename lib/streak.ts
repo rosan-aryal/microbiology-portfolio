@@ -123,14 +123,18 @@ export function countAlone(plate: Plate) {
   return plate.colonies.filter((colony) => colony.alone).length;
 }
 
+/** Colonies this near compete for food, so they stay small. */
 const CROWD = 0.075;
 /** Clear agar a colony needs on every side before you could pick it cleanly. */
-const GAP = 0.012;
+export const GAP = 0.045;
+const BIGGEST = 0.028;
+/** No colony further away than this can matter to another one. */
+const REACH = Math.max(CROWD, BIGGEST * 2 + GAP);
 
 function grow(spots: { x: number; y: number }[], next: () => number): Colony[] {
-  // Only neighbours within CROWD matter, so look them up by square, not one by one.
+  // Only neighbours within REACH matter, so look them up by square, not one by one.
   const squares = new Map<string, number[]>();
-  const square = (n: number) => Math.floor(n / CROWD);
+  const square = (n: number) => Math.floor(n / REACH);
   spots.forEach((spot, i) => {
     const key = `${square(spot.x)},${square(spot.y)}`;
     squares.set(key, [...(squares.get(key) ?? []), i]);
@@ -141,14 +145,17 @@ function grow(spots: { x: number; y: number }[], next: () => number): Colony[] {
       for (let dy = -1; dy <= 1; dy++) {
         for (const j of squares.get(`${square(spot.x) + dx},${square(spot.y) + dy}`) ?? []) {
           const distance = Math.hypot(spots[j].x - spot.x, spots[j].y - spot.y);
-          if (j !== i && distance < CROWD) found.push({ index: j, distance });
+          if (j !== i && distance < REACH) found.push({ index: j, distance });
         }
       }
     }
     return found;
   });
   const sizes = neighbours.map(
-    (near) => (0.021 + next() * 0.007) / (1 + near.length * 0.16) ** 0.62,
+    (near) => {
+      const crowd = near.filter(({ distance }) => distance < CROWD).length;
+      return (BIGGEST - next() * 0.007) / (1 + crowd * 0.16) ** 0.62;
+    },
   );
   return spots.map((spot, i) => ({
     ...spot,
@@ -172,7 +179,8 @@ export function stepsBetween(
 
 /**
  * The textbook four-streak pattern. Each pass is the same zigzag turned a
- * little under a quarter, whose first strokes cross the end of the last one.
+ * little under a quarter, whose first strokes cross the end of the last one. It
+ * stays clear of every earlier streak, or it would pick up the crowd again.
  */
 export function textbookPath(pass: number): { x: number; y: number }[] {
   const { turn, strokes, depth, inward, back, ahead, crossing } = PATTERN[pass - 1];
@@ -203,7 +211,7 @@ const PATTERN = [
   { turn: -2.5, strokes: 8, depth: 0.82, inward: 0.05, back: 1, ahead: 1, crossing: 0 },
   { turn: -1.2, strokes: 7, depth: 0.76, inward: 0.052, back: 0.3, ahead: 0.94, crossing: 5 },
   { turn: 0.1, strokes: 7, depth: 0.76, inward: 0.054, back: 0.3, ahead: 0.94, crossing: 5 },
-  { turn: 1.4, strokes: 8, depth: 0.76, inward: 0.1, back: 0.4, ahead: 0.62, crossing: 3 },
+  { turn: 1.45, strokes: 8, depth: 0.76, inward: 0.12, back: 0.3, ahead: 0.4, crossing: 4 },
 ];
 
 /** The whole job done by the book. Same seed, same plate. */

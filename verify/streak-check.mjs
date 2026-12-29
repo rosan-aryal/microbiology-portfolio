@@ -89,7 +89,7 @@ const model = {
         (a, b) => b.plate.colonies.length === cellsOnAgar(a.plate) || 'each cell on the agar grows exactly one colony',
         (a, b) => b.plate.colonies.every((c) => c.r > 0 && a.plate.marks.some((m) => m.cells && Math.hypot(m.x - c.x, m.y - c.y) <= 0.0151)) || 'a colony grows only where cells were put down',
         (a, b) =>
-          b.plate.colonies.every((c, i) => c.alone === b.plate.colonies.every((o, j) => i === j || Math.hypot(o.x - c.x, o.y - c.y) > o.r + c.r + 0.012)) ||
+          b.plate.colonies.every((c, i) => c.alone === b.plate.colonies.every((o, j) => i === j || Math.hypot(o.x - c.x, o.y - c.y) > o.r + c.r + 0.045)) ||
           'alone means clear agar on every side',
         (a, b) => same({ ...b.plate, phase: 0, colonies: 0, seed: 0 }, { ...a.plate, phase: 0, colonies: 0, seed: 0 }) || 'growing moves no cells',
       ],

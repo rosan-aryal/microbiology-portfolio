@@ -32,8 +32,15 @@ test("the textbook way thins the cells in every pass, for 40 plates", () => {
     assert.ok(one > two * 4 && two > three * 2 && three > four, `seed ${seed}: ${one} ${two} ${three} ${four}`);
     assert.equal(plate.load + plate.burned + cellsOnAgar(plate), START_CELLS);
     assert.equal(plate.colonies.length, cellsOnAgar(plate));
-    assert.ok(countAlone(plate) >= 10, `seed ${seed}: only ${countAlone(plate)} alone`);
+    assert.ok(countAlone(plate) >= 5, `seed ${seed}: only ${countAlone(plate)} alone`);
   }
+});
+
+test("each textbook streak crosses the one before it and stays clear of the rest", () => {
+  const nearest = (a: number, b: number) =>
+    Math.min(...textbookPath(a).flatMap((p) => textbookPath(b).map((q) => Math.hypot(p.x - q.x, p.y - q.y))));
+  for (const [pass, before] of [[2, 1], [3, 2], [4, 3]]) assert.ok(nearest(pass, before) < 0.03);
+  for (const [pass, earlier] of [[3, 1], [4, 1], [4, 2]]) assert.ok(nearest(pass, earlier) > 0.15);
 });
 
 test("a short first streak with no flaming leaves almost nothing alone", () => {
@@ -93,7 +100,7 @@ test("crowded colonies stay smaller than ones with room, and alone means clear a
   for (const one of alone) {
     for (const other of colonies) {
       const gap = Math.hypot(one.x - other.x, one.y - other.y) - one.r - other.r;
-      assert.ok(other === one || gap > 0.012);
+      assert.ok(other === one || gap > 0.045);
     }
   }
 });
@@ -108,5 +115,5 @@ test("the still pictures show the plate these rules make", () => {
     plate.marks.map((mark) => mark.cells),
     plate.colonies.map(({ x, y, r, alone }) => [short(x), short(y), short(r), alone]),
   ]);
-  assert.equal(createHash("sha256").update(seen).digest("hex").slice(0, 16), "671017587a841616");
+  assert.equal(createHash("sha256").update(seen).digest("hex").slice(0, 16), "2f5e921bc87b68ea");
 });
