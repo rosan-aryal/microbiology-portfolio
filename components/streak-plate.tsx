@@ -22,8 +22,8 @@ type Point = { x: number; y: number };
 const GROW_MS = 2200;
 const CIRCLE_MS = 900;
 const FLAME_MS = 800;
-/** Points of the textbook streak drawn in each frame. */
-const PER_FRAME = 4;
+/** Points of the textbook streak drawn in a millisecond, whatever the screen's frame rate. */
+const PACE = 0.24;
 
 export function StreakPlate() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -149,9 +149,10 @@ export function StreakPlate() {
       path.forEach(place);
     } else {
       let at = 0;
-      const finished = await animate(() => {
-        path.slice(at, at + PER_FRAME).forEach(place);
-        at += PER_FRAME;
+      const finished = await animate((elapsed) => {
+        const to = Math.ceil(elapsed * PACE);
+        path.slice(at, to).forEach(place);
+        at = to;
         live.current.plate = next;
         paint();
         return at < path.length;

@@ -85,8 +85,10 @@ function drawColonies(ctx: CanvasRenderingContext2D, plate: Plate, growth: numbe
   });
 
   // Halos go on their own layer, so where they overlap the agar is cleared once.
-  const layer = canvas(size);
+  const layer = once("halo layer", size, () => {});
   const halos = layer.getContext("2d")!;
+  halos.setTransform(1, 0, 0, 1, 0, 0);
+  halos.clearRect(0, 0, size, size);
   halos.setTransform(ctx.getTransform());
   const halo = haloSprite();
   plate.colonies.forEach(({ x, y, r }, i) => {
