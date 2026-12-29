@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-bench: #e4ebec;
+  --color-glass: #f4f8f8;
+  --color-rule: #a9b8bc;
+  --color-ink: #1c1315;
+  --color-quiet: #4a4648;
+  --color-agar: #8c1822;
+  --color-deep: #4e0a12;
+  --color-colony: #f3e4bd;
+  --color-blush: #e9b9ae;
+
+  --font-sans: var(--font-archivo-ext), var(--font-archivo), system-ui, sans-serif;
+  --font-serif: var(--font-literata-ext), var(--font-literata), Georgia, serif;
+
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.35;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.25rem, 1.08rem + 0.72vw, 1.625rem);
+  --text-lead--line-height: 1.45;
+  --text-title: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);
+  --text-title--line-height: 1.2;
+  --text-say: clamp(2.375rem, 1.35rem + 4.4vw, 5.25rem);
+  --text-say--line-height: 0.98;
+}
+
+@layer base {
+  html {
+    background: var(--color-bench);
+    color: var(--color-ink);
+    color-scheme: light;
+    scroll-padding-top: 1.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-wrap: break-word;
+  }
+  ::selection {
+    background: var(--color-agar);
+    color: var(--color-colony);
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* The name and the three statements: Archivo at its widest. */
+@utility display {
+  font-family: var(--font-sans);
+  font-stretch: 118%;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* The narrow hand of a label stuck to a plate. */
+@utility label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-stretch: 84%;
+  font-weight: 520;
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: max(clamp(1.25rem, 4.5vw, 4.5rem), env(safe-area-inset-left));
+}
+
+/* The sample plate grows once, outwards from the first streak. */
+@property --grown {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 130%;
+}
+@keyframes incubate {
+  from {
+    --grown: 0%;
+  }
+}
+.sample-growth {
+  mask-image: radial-gradient(circle at 16% 34%, #000 var(--grown), transparent calc(var(--grown) + 22%));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sample-growth {
+    animation: incubate 2.4s 0.35s cubic-bezier(0.3, 0, 0.3, 1) backwards;
+  }
+}

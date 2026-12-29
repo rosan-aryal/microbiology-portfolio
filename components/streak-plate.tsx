@@ -1,0 +1,394 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { AGAR, drawPlate, type Loop } from "@/lib/draw-plate";
+import {
+  PASSES,
+  canFlame,
+  canIncubate,
+  countAlone,
+  drag,
+  flame,
+  incubate,
+  newPlate,
+  stepsBetween,
+  textbookPath,
+  type Plate,
+} from "@/lib/streak";
+import { Button } from "./button";
+
+type Point = { x: number; y: number };
+
+const GROW_MS = 2200;
+const FLAME_MS = 650;
+/** Points of the textbook streak drawn in each frame. */
+const PER_FRAME = 4;
+
+export function StreakPlate() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  /** Null while the sample picture is showing. */
+  const [plate, setPlate] = useState<Plate | null>(null);
+  /** The page is drawing the streak, so the visitor's hand waits. */
+  const [busy, setBusy] = useState(false);
+  const [hint, setHint] = useState("");
+
+  // What the next frame draws. Kept out of React so a drag costs no renders.
+  const live = useRef({
+    plate: null as Plate | null,
+    growth: 1,
+    loop: null as Loop | null,
+    last: null as Point | null,
+    run: 0,
+    queued: false,
+  });
+
+  const paint = useCallback(() => {
+    if (live.current.queued) return;
+    live.current.queued = true;
+    requestAnimationFrame(() => {
+      live.current.queued = false;
+      const canvas = canvasRef.current;
+      const { plate, growth, loop } = live.current;
+      const ctx = canvas?.getContext("2d");
+      if (!canvas || !ctx || !plate) return;
+      const waiting = plate.phase === "streaking" && !plate.touched;
+      drawPlate(ctx, canvas.width, {
+        plate,
+        growth,
+        loop,
+        guide: waiting ? textbookPath(plate.pass) : undefined,
+      });
+    });
+  }, []);
+
+  const show = useCallback(
+    (next: Plate | null) => {
+      live.current.plate = next;
+      setPlate(next);
+      paint();
+    },
+    [paint],
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const watcher = new ResizeObserver(([entry]) => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const size = Math.min(1600, Math.round(entry.contentRect.width * ratio));
+      if (size && canvas.width !== size) canvas.width = canvas.height = size;
+      paint();
+    });
+    watcher.observe(canvas);
+    const state = live.current;
+    return () => {
+      watcher.disconnect();
+      state.run++;
+    };
+  }, [paint]);
+
+  /** Runs `step` once a frame until it returns false or another run starts. */
+  const animate = useCallback((step: (elapsed: number) => boolean) => {
+    const run = ++live.current.run;
+    return new Promise<boolean>((done) => {
+      let start = 0;
+      const frame = (now: number) => {
+        if (run !== live.current.run) return done(false);
+        start ||= now;
+        if (step(now - start)) requestAnimationFrame(frame);
+        else done(true);
+      };
+      requestAnimationFrame(frame);
+    });
+  }, []);
+
+  const start = () => {
+    live.current.run++;
+    live.current.loop = null;
+    live.current.last = null;
+    live.current.growth = 0;
+    setHint("");
+    const fresh = newPlate(Math.floor(Math.random() * 2 ** 32));
+    show(fresh);
+    return fresh;
+  };
+
+  const putBack = () => {
+    live.current.run++;
+    setBusy(false);
+    setHint("");
+    show(null);
+  };
+
+  /** Draw the textbook streak for this pass from wherever the plate is now. */
+  const streakByTheBook = async (from: Plate) => {
+    let next = from;
+    const path = textbookPath(from.pass);
+    const place = (point: Point) => {
+      next = drag(next, point.x, point.y);
+      live.current.loop = { ...point, loaded: next.load > 0, hot: false };
+    };
+    if (calm()) {
+      path.forEach(place);
+    } else {
+      let at = 0;
+      const finished = await animate(() => {
+        path.slice(at, at + PER_FRAME).forEach(place);
+        at += PER_FRAME;
+        live.current.plate = next;
+        paint();
+        return at < path.length;
+      });
+      if (!finished) return null;
+    }
+    live.current.loop = null;
+    show(next);
+    return next;
+  };
+
+  const flameLoop = async (from: Plate) => {
+    const next = flame(from);
+    live.current.last = null;
+    if (!calm()) {
+      const at = live.current.loop ?? { x: 0.5, y: 0.2 };
+      live.current.loop = { x: at.x, y: at.y, loaded: false, hot: true };
+      show(next);
+      const finished = await animate((elapsed) => elapsed < FLAME_MS);
+      if (!finished) return null;
+      live.current.loop = null;
+    }
+    show(next);
+    return next;
+  };
+
+  const growColonies = async (from: Plate) => {
+    const next = incubate(from);
+    live.current.loop = null;
+    live.current.growth = calm() ? 1 : 0;
+    show(next);
+    if (!calm()) {
+      await animate((elapsed) => {
+        live.current.growth = Math.min(1, elapsed / GROW_MS);
+        paint();
+        return elapsed < GROW_MS;
+      });
+    }
+  };
+
+  const showMe = async () => {
+    setBusy(true);
+    let next: Plate | null = start();
+    statusRef.current?.focus({ preventScroll: true });
+    while (next) {
+      next = await streakByTheBook(next);
+      if (!next) return;
+      if (next.pass === PASSES) break;
+      next = await flameLoop(next);
+    }
+    if (!next) return;
+    await growColonies(next);
+    setBusy(false);
+  };
+
+  const place = (event: PointerEvent<HTMLCanvasElement>): Point => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const unit = (box.width / 2) * AGAR;
+    return {
+      x: (event.clientX - box.left - box.width / 2) / unit,
+      y: (event.clientY - box.top - box.height / 2) / unit,
+    };
+  };
+
+  const onDown = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (busy || live.current.plate?.phase !== "streaking" || !event.isPrimary) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    live.current.last = place(event);
+    touch([live.current.last]);
+  };
+
+  const onMove = (event: PointerEvent<HTMLCanvasElement>) => {
+    const state = live.current;
+    if (busy || state.plate?.phase !== "streaking" || !event.isPrimary) return;
+    const here = place(event);
+    if (state.last) {
+      const steps = stepsBetween(state.last, here);
+      if (steps.length) {
+        state.last = steps[steps.length - 1];
+        touch(steps);
+      }
+    }
+    state.loop = { ...here, loaded: state.plate.load > 0, hot: false };
+    paint();
+  };
+
+  const onUp = (event: PointerEvent<HTMLCanvasElement>) => {
+    live.current.last = null;
+    if (event.pointerType !== "mouse") live.current.loop = null;
+    paint();
+  };
+
+  const touch = (points: Point[]) => {
+    const before = live.current.plate;
+    if (!before) return;
+    const next = points.reduce((now, point) => drag(now, point.x, point.y), before);
+    live.current.plate = next;
+    // React only needs to know when a button changes.
+    if (canFlame(next) !== canFlame(before) || canIncubate(next) !== canIncubate(before)) {
+      setPlate(next);
+      setHint("");
+    }
+    paint();
+  };
+
+  const streaking = plate?.phase === "streaking";
+  const now = () => live.current.plate!;
+  const keepFocus = () => statusRef.current?.focus({ preventScroll: true });
+
+  return (
+    <div className="mx-auto w-full max-w-[min(46rem,78svh)] lg:max-w-[min(46rem,calc(100svh-15rem))]">
+      <div className="relative aspect-square rounded-full shadow-[0_1.5rem_3rem_-1rem_rgb(60_20_28/0.45)]">
+        {/* The sample is two pictures, so it is there before any script runs. */}
+        {/* eslint-disable @next/next/no-img-element */}
+        <div className={plate ? "invisible" : undefined}>
+          <img
+            src="/plate-empty.webp"
+            alt="A blood agar plate streaked in four turns. The first streak is thick with colonies. By the last, a few stand alone."
+            width={1400}
+            height={1400}
+            fetchPriority="high"
+            className="absolute inset-0 size-full"
+          />
+          <img
+            src="/plate-grown.webp"
+            alt=""
+            width={1400}
+            height={1400}
+            className="sample-growth absolute inset-0 size-full"
+          />
+        </div>
+        {/* eslint-enable @next/next/no-img-element */}
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={
+            plate?.phase === "grown" ? "Your plate, grown." : "Your plate. Drag across it to streak."
+          }
+          aria-hidden={!plate}
+          data-phase={plate?.phase ?? "sample"}
+          className={`absolute inset-0 size-full rounded-full select-none ${plate ? "" : "invisible"} ${
+            streaking && !busy ? "touch-none pointer-fine:cursor-none" : ""
+          }`}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onPointerLeave={(event) => {
+            if (!live.current.last && !busy) onUp({ ...event, pointerType: "touch" });
+          }}
+        />
+      </div>
+
+      <div className="mt-6">
+        <p
+          ref={statusRef}
+          role="status"
+          tabIndex={-1}
+          className="min-h-[4.8em] max-w-[56ch] outline-none sm:min-h-[3.2em]"
+        >
+          {hint || describe(plate, busy)}
+        </p>
+        <noscript>
+          <p className="label mt-2 text-quiet">Streaking the plate yourself needs JavaScript.</p>
+        </noscript>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {!streaking && !busy && (
+            <>
+              <Button
+                onClick={() => {
+                  start();
+                  keepFocus();
+                }}
+              >
+                {plate ? "Streak another plate" : "Streak it yourself"}
+              </Button>
+              <Button kind="line" onClick={showMe}>
+                Show me how
+              </Button>
+            </>
+          )}
+          {streaking && !busy && (
+            <>
+              {plate.pass < PASSES && (
+                <Button
+                  aria-disabled={!canFlame(plate)}
+                  onClick={() => {
+                    if (!canFlame(now())) return setHint("Drag across the agar first, then flame the loop.");
+                    keepFocus();
+                    void flameLoop(now());
+                  }}
+                >
+                  Flame the loop
+                </Button>
+              )}
+              <Button
+                kind={plate.pass < PASSES ? "line" : "solid"}
+                aria-disabled={!canIncubate(plate)}
+                onClick={() => {
+                  if (!canIncubate(now())) return setHint("There are no cells on the agar yet. Drag across it first.");
+                  keepFocus();
+                  void growColonies(now());
+                }}
+              >
+                Incubate
+              </Button>
+              <Button
+                kind="line"
+                onClick={async () => {
+                  keepFocus();
+                  setBusy(true);
+                  if (await streakByTheBook(now())) setBusy(false);
+                }}
+              >
+                Do this streak for me
+              </Button>
+            </>
+          )}
+          {(streaking || busy) && (
+            <Button kind="line" onClick={putBack}>
+              Stop
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function describe(plate: Plate | null, busy: boolean) {
+  if (!plate) {
+    return "This is a streak plate. Drag a loop of bacteria across the agar and the cells thin out, until single colonies stand apart.";
+  }
+  if (plate.phase === "grown") {
+    const alone = countAlone(plate);
+    const total = plate.colonies.length.toLocaleString("en");
+    const count = `${total} ${plate.colonies.length === 1 ? "colony" : "colonies"} grew, and ${alone || "none"} ${alone === 1 ? "stands" : "stand"} alone.`;
+    if (!alone) {
+      return `${count} Flame the loop between streaks and cross the last one only a few times, so fewer cells carry over.`;
+    }
+    return `${count} A colony on its own grew from one cell here, so picking it gives you a pure culture.`;
+  }
+  const step = `Streak ${plate.pass} of ${PASSES}.`;
+  if (busy) {
+    return plate.pass === 1
+      ? `${step} The loop is loaded, so this one is crowded.`
+      : `${step} The loop was flamed clean. It picks up only what it crosses.`;
+  }
+  if (plate.pass === 1) return `${step} Drag back and forth along one edge of the plate, then flame the loop.`;
+  if (plate.pass < PASSES) {
+    return `${step} The loop is clean. Cross the end of your last streak a few times, then carry on into clear agar.`;
+  }
+  return `${step} Cross the last streak once or twice, then zigzag into the middle and incubate.`;
+}
