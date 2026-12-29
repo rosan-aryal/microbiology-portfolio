@@ -75,6 +75,9 @@ test("emails and links that would not work are refused", () => {
     assert.deepEqual(fields({ cv }), ["cv"], cv);
   }
   assert.deepEqual(fields({ name: "" }), ["name"]);
+  assert.deepEqual(fields({ siteUrl: "http://example.com" }), []);
+  assert.deepEqual(fields({ siteUrl: "https://example.com/a b" }), ["siteUrl"]);
+  assert.deepEqual(fields({ links: [{ label: "", url: "" }] }), [], "an unused link block is not a mistake");
 });
 
 test("the profile that ships is valid and claims nothing it was not told", () => {

@@ -35,7 +35,7 @@ export default function Home() {
               <li key={href}>
                 <a
                   href={href}
-                  className="flex min-h-11 items-center px-2 sm:px-3 underline-offset-4 hover:underline"
+                  className="flex min-h-11 min-w-11 items-center justify-center px-2 underline-offset-4 hover:underline sm:px-3"
                 >
                   {text}
                 </a>
