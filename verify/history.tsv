@@ -39,3 +39,16 @@ ts	id	event	commit	hash	note	result
 2026-12-29T01:16:38Z	waived-lib-draw-figures-ts	waive	dca1ac3		still pictures and their captions; looked at by eye, and each count is placed without overlap so it can be counted	waived
 2026-12-29T01:16:38Z	waived-content-dilutions-ts	waive	dca1ac3		still pictures and their captions; looked at by eye, and each count is placed without overlap so it can be counted	waived
 2026-12-29T01:19:26Z	textbook-thins	mutate	b6abd0c	c36efe7451c657ac	killed 170 (7 by a timeout), survived 21, invalid 0. 191 planted. Report in verify/mutation/textbook-thins.txt	killed 170 of 191
+2026-12-29T01:57:25Z	textbook-thins	amend	3c822b6	9dad14bbdb691cd6	was {"property":"A clean loop picks up only from earlier streaks it touches, and the textbook streaks thin the cells in every pass until at least 10 colonies stand alone","covers":"lib/streak.ts","command":"node --test tests/streak.test.ts","level":"sampled"} evidence: alone now means a clear gap of 0.045 all round, since the old 0.012 counted colonies whose clear zones touch. 200 plates gave a least of 7	unchecked
+2026-12-29T01:57:27Z	no-cell-lost	run	3c822b6	9dad14bbdb691cd6	exit 0, 3.8 s	holds
+2026-12-29T01:57:31Z	no-cell-lost	sync	3c822b6	9dad14bbdb691cd6	gap for alone went from 0.012 to 0.045, neighbours are looked up further, the fourth textbook streak was reshaped. drag, flame and incubate move cells as before	holds
+2026-12-29T01:57:33Z	one-colony-per-cell	run	3c822b6	9dad14bbdb691cd6	exit 0, 5.8 s	holds
+2026-12-29T01:57:40Z	one-colony-per-cell	sync	3c822b6	9dad14bbdb691cd6	gap for alone went from 0.012 to 0.045, neighbours are looked up further, the fourth textbook streak was reshaped. drag, flame and incubate move cells as before	holds
+2026-12-29T01:57:41Z	flame-kills-all	run	3c822b6	9dad14bbdb691cd6	exit 0, 3.1 s	holds
+2026-12-29T01:57:45Z	flame-kills-all	sync	3c822b6	9dad14bbdb691cd6	gap for alone went from 0.012 to 0.045, neighbours are looked up further, the fourth textbook streak was reshaped. drag, flame and incubate move cells as before	holds
+2026-12-29T01:57:46Z	steps-only-when-allowed	run	3c822b6	9dad14bbdb691cd6	exit 0, 3.6 s	holds
+2026-12-29T01:57:51Z	steps-only-when-allowed	sync	3c822b6	9dad14bbdb691cd6	gap for alone went from 0.012 to 0.045, neighbours are looked up further, the fourth textbook streak was reshaped. drag, flame and incubate move cells as before	holds
+2026-12-29T01:57:52Z	streaked-plate-grows	run	3c822b6	9dad14bbdb691cd6	exit 0, 2.5 s	holds
+2026-12-29T01:57:56Z	streaked-plate-grows	sync	3c822b6	9dad14bbdb691cd6	gap for alone went from 0.012 to 0.045, neighbours are looked up further, the fourth textbook streak was reshaped. drag, flame and incubate move cells as before	holds
+2026-12-29T01:57:57Z	textbook-thins	run	3c822b6	9dad14bbdb691cd6	exit 0, 15.6 s	holds
+2026-12-29T01:58:13Z	textbook-thins	sync	3c822b6	9dad14bbdb691cd6	gap for alone went from 0.012 to 0.045, neighbours are looked up further, the fourth textbook streak was reshaped. drag, flame and incubate move cells as before	holds
